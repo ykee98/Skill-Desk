@@ -1,0 +1,122 @@
+{
+  "id": "meeting-summary",
+  "name": "会议纪要智能处理",
+  "version": "1.0.0",
+  "description": "自动解析会议录音/文字记录，提取关键信息、生成结构化纪要、识别待办事项并分发至参会人",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "document",
+  "state": "validated",
+  "triggers": [
+    "会议纪要",
+    "整理会议记录",
+    "meeting summary",
+    "会议总结",
+    "生成会议纪要",
+    "会议待办",
+    "meeting notes"
+  ],
+  "keywords": [
+    "meeting", "会议", "纪要", "summary", "待办", "action-items",
+    "transcribe", "转录", "participants", "参会人"
+  ],
+  "dependencies": [],
+  "tools": [
+    {
+      "name": "parse_transcript",
+      "description": "解析会议文字记录，分段识别发言人和内容",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "transcript": { "type": "string", "description": "原始会议文字记录" },
+          "speakerLabels": { "type": "array", "items": { "type": "string" }, "description": "发言人标签列表" }
+        },
+        "required": ["transcript"]
+      }
+    },
+    {
+      "name": "extract_action_items",
+      "description": "从会议内容中提取待办事项",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": { "type": "string", "description": "会议内容文本" }
+        },
+        "required": ["content"]
+      }
+    },
+    {
+      "name": "generate_minutes",
+      "description": "生成结构化会议纪要文档",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "date": { "type": "string" },
+          "participants": { "type": "array", "items": { "type": "string" } },
+          "sections": { "type": "array", "items": { "type": "object" } }
+        },
+        "required": ["title", "sections"]
+      }
+    },
+    {
+      "name": "distribute_minutes",
+      "description": "将会议纪要分发至参会人（邮件/IM）",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "minutesContent": { "type": "string" },
+          "recipients": { "type": "array", "items": { "type": "string" } },
+          "channel": { "type": "string", "enum": ["email", "feishu", "dingtalk", "wecom"] }
+        },
+        "required": ["minutesContent", "recipients"]
+      },
+      "requiresApproval": true
+    }
+  ],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "transcript": { "type": "string", "description": "会议文字记录" },
+      "title": { "type": "string", "description": "会议标题" },
+      "date": { "type": "string", "description": "会议日期" },
+      "participants": { "type": "array", "items": { "type": "string" } },
+      "outputFormat": { "type": "string", "enum": ["markdown", "docx", "html"] }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "summary": { "type": "string" },
+      "decisionPoints": { "type": "array", "items": { "type": "string" } },
+      "actionItems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "task": { "type": "string" },
+            "assignee": { "type": "string" },
+            "deadline": { "type": "string" }
+          }
+        }
+      },
+      "attachments": { "type": "array", "items": { "type": "string" } }
+    }
+  },
+  "executionMode": "sequential",
+  "estimatedTokens": 3000,
+  "examples": [
+    {
+      "input": "帮我整理今天下午产品评审会的会议记录，提取待办事项，生成纪要发给张三和李四",
+      "output": "✅ 会议纪要已生成：'产品评审会纪要-2026.07.27.md'\n📋 提取 5 条待办事项\n📧 已发送至 张三@company.com, 李四@company.com",
+      "steps": ["解析会议记录", "提取待办事项", "生成结构化纪要", "邮件发送至参会人"]
+    }
+  ],
+  "tags": ["office", "meeting", "productivity"],
+  "isBuiltIn": false,
+  "isOfficial": false,
+  "enabled": true,
+  "createdAt": 1753641600000,
+  "updatedAt": 1753641600000
+}

@@ -1,0 +1,117 @@
+{
+  "id": "email-agent",
+  "name": "邮件智能助手",
+  "version": "1.0.0",
+  "description": "智能邮件处理：撰写、回复、草拟、批量发送、邮件摘要、自动分类。支持多账户管理和发送前确认。",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "communication",
+  "state": "validated",
+  "triggers": [
+    "写邮件",
+    "发邮件",
+    "回复邮件",
+    "邮件助手",
+    "email",
+    "send email",
+    "邮件草稿",
+    "批量邮件",
+    "邮件模板"
+  ],
+  "keywords": [
+    "email", "邮件", "mail", "发送", "回复", "forward",
+    "inbox", "收件箱", "draft", "草稿", "template", "模板",
+    "newsletter", "群发"
+  ],
+  "dependencies": [],
+  "tools": [
+    {
+      "name": "compose_email",
+      "description": "撰写新邮件",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "to": { "type": "array", "items": { "type": "string" } },
+          "cc": { "type": "array", "items": { "type": "string" } },
+          "subject": { "type": "string" },
+          "body": { "type": "string" },
+          "format": { "type": "string", "enum": ["plain", "html", "markdown"] }
+        },
+        "required": ["to", "subject", "body"]
+      },
+      "requiresApproval": true
+    },
+    {
+      "name": "reply_email",
+      "description": "回复邮件",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "threadId": { "type": "string" },
+          "body": { "type": "string" },
+          "replyAll": { "type": "boolean" }
+        },
+        "required": ["threadId", "body"]
+      },
+      "requiresApproval": true
+    },
+    {
+      "name": "summarize_thread",
+      "description": "总结邮件线索",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "threadId": { "type": "string" },
+          "format": { "type": "string", "enum": ["brief", "detailed"] }
+        },
+        "required": ["threadId"]
+      }
+    },
+    {
+      "name": "classify_emails",
+      "description": "自动分类收件箱邮件",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "categories": { "type": "array", "items": { "type": "string" } },
+          "limit": { "type": "number", "default": 50 }
+        }
+      }
+    }
+  ],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "action": { "type": "string", "enum": ["compose", "reply", "summarize", "classify", "batch"] },
+      "recipients": { "type": "array", "items": { "type": "string" } },
+      "subject": { "type": "string" },
+      "content": { "type": "string" },
+      "tone": { "type": "string", "enum": ["formal", "casual", "professional", "friendly"] },
+      "language": { "type": "string", "enum": ["zh", "en", "auto"] }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "draft": { "type": "string", "description": "邮件草稿" },
+      "sent": { "type": "boolean", "description": "是否已发送" },
+      "threadId": { "type": "string" },
+      "summary": { "type": "string" }
+    }
+  },
+  "executionMode": "conditional",
+  "estimatedTokens": 2000,
+  "examples": [
+    {
+      "input": "帮我写一封邮件给产品团队，通知下周一的评审会改到周三下午2点",
+      "output": "📧 邮件草稿已生成：\n收件人：product-team@company.com\n主题：会议时间变更通知：产品评审会改至周三\n---\n各位产品团队同事：\n\n原定下周一的产品评审会调整至下周三（7月30日）下午2:00举行。\n\n请各位提前准备相关材料，如有时间冲突请及时告知。\n\n谢谢！",
+      "steps": ["理解意图", "提取关键信息", "撰写邮件草稿", "等待用户确认发送"]
+    }
+  ],
+  "tags": ["office", "email", "communication", "productivity"],
+  "isBuiltIn": false,
+  "isOfficial": false,
+  "enabled": true,
+  "createdAt": 1753641600000,
+  "updatedAt": 1753641600000
+}

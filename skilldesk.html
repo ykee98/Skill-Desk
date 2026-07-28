@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SkillDesk — 数智化办公 AI Agent</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #1e293b; }
+  .bg-surface { background: #fff; }
+  .bg-surface-raised { background: #f1f5f9; }
+  .border-border { border-color: #e2e8f0; }
+  .text-foreground { color: #1e293b; }
+  .text-muted { color: #94a3b8; }
+  .text-primary { color: #6366f1; }
+  .bg-primary { background: #6366f1; }
+  .bg-primary-light { background: #eef2ff; }
+  .ring-primary { --tw-ring-color: #6366f1; }
+  .skill-card:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .tab-active { background: #fff; color: #1e293b; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .tab-inactive { color: #94a3b8; }
+  .tab-inactive:hover { color: #64748b; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+<div id="app"></div>
+
+<script>
+// ===== DATA =====
+const SKILLS = [
+  { id:'meeting-summary', name:'会议纪要智能处理', category:'document', state:'validated', enabled:true, version:'1.0.0', triggers:['会议纪要','整理会议'], quality:'A', score:86, executions:156, tools:4 },
+  { id:'email-agent', name:'邮件智能助手', category:'communication', state:'validated', enabled:true, version:'1.0.0', triggers:['写邮件','发邮件'], quality:'B', score:81, executions:89, tools:4 },
+  { id:'data-analysis', name:'智能数据分析', category:'data', state:'validated', enabled:true, version:'1.0.0', triggers:['分析数据','数据统计'], quality:'C', score:66, executions:42, tools:5 },
+  { id:'schedule-manager', name:'智能日程管理', category:'scheduling', state:'validated', enabled:true, version:'1.0.0', triggers:['安排会议','查看日程'], quality:'B', score:78, executions:12, tools:5 },
+  { id:'knowledge-search', name:'企业知识库检索', category:'knowledge', state:'validated', enabled:true, version:'1.0.0', triggers:['搜索知识','查资料'], quality:'B', score:75, executions:8, tools:4 },
+  { id:'approval-flow', name:'智能审批流程', category:'automation', state:'validated', enabled:true, version:'1.0.0', triggers:['提交审批','请假申请'], quality:'B', score:73, executions:3, tools:5 },
+];
+
+const CAT_STYLES = {
+  document:'bg-blue-100 text-blue-700', communication:'bg-green-100 text-green-700',
+  data:'bg-purple-100 text-purple-700', scheduling:'bg-orange-100 text-orange-700',
+  knowledge:'bg-cyan-100 text-cyan-700', automation:'bg-rose-100 text-rose-700',
+  browser:'bg-amber-100 text-amber-700', media:'bg-pink-100 text-pink-700',
+  spreadsheet:'bg-emerald-100 text-emerald-700', custom:'bg-gray-100 text-gray-700'
+};
+const CAT_NAMES = { document:'文档', communication:'沟通', data:'数据分析', scheduling:'日程', knowledge:'知识', automation:'流程', browser:'浏览器', media:'媒体', spreadsheet:'表格', custom:'自定义' };
+const QUALITY_COLORS = { 'A+':'text-emerald-600', A:'text-green-600', B:'text-blue-600', C:'text-yellow-600', D:'text-orange-600', F:'text-red-600' };
+
+// ===== STATE =====
+let activeTab = 'registry';
+let searchQuery = '';
+let catFilter = 'all';
+let pipelineTask = '';
+let pipelineResult = null;
+
+// ===== RENDER =====
+const icons = {
+  sparkles: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>',
+  search: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>',
+  play: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>',
+  chart: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>',
+  stack: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125v-3.75"/></svg>',
+};
+
+function skillCard(s) {
+  return `<div class="skill-card flex items-center gap-4 p-3 rounded-lg border border-border bg-surface transition-shadow">
+    <div class="h-9 w-9 rounded-lg bg-primary-light flex items-center justify-center shrink-0">${icons.sparkles}</div>
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center gap-2"><span class="font-medium text-sm truncate">${s.name}</span><span class="text-xs text-muted">${s.id}</span></div>
+      <div class="flex items-center gap-2 mt-0.5">
+        <span class="text-xs px-1.5 py-0.5 rounded ${CAT_STYLES[s.category]||CAT_STYLES.custom}">${CAT_NAMES[s.category]||s.category}</span>
+        <span class="text-xs text-muted">${s.triggers.slice(0,2).join(' / ')}</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-4 shrink-0 text-sm">
+      <span class="text-muted">v${s.version}</span>
+      <span class="text-muted">${s.tools} tools</span>
+      <span class="text-muted">${s.executions} 次</span>
+      <span class="font-semibold ${QUALITY_COLORS[s.quality]||''}">${s.quality}</span>
+      <span class="inline-block w-2 h-2 rounded-full ${s.enabled?'bg-green-400':'bg-gray-300'}"></span>
+    </div>
+  </div>`;
+}
+
+function renderRegistry() {
+  const filtered = SKILLS.filter(s => {
+    if (catFilter !== 'all' && s.category !== catFilter) return false;
+    if (searchQuery && !s.name.includes(searchQuery) && !s.id.includes(searchQuery) && !s.triggers.some(t=>t.includes(searchQuery))) return false;
+    return true;
+  });
+  const cats = [...new Set(SKILLS.map(s=>s.category))];
+  const avg = Math.round(filtered.reduce((a,s)=>a+s.score,0)/filtered.length)||0;
+
+  return `<div class="space-y-4">
+    <div class="flex gap-3">
+      <div class="relative flex-1">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-muted">${icons.search}</span>
+        <input type="text" placeholder="搜索技能名称、ID或触发器..." value="${searchQuery}" oninput="searchQuery=this.value;render()"
+          class="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-purple-200">
+      </div>
+      <select onchange="catFilter=this.value;render()" class="px-3 py-2 rounded-lg border border-border bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-purple-200">
+        <option value="all" ${catFilter==='all'?'selected':''}>全部分类</option>
+        ${cats.map(c=>`<option value="${c}" ${catFilter===c?'selected':''}>${CAT_NAMES[c]||c}</option>`).join('')}
+      </select>
+    </div>
+    <div class="flex gap-4 text-sm text-muted"><span>共 ${filtered.length} 个技能</span><span>· 已启用 ${filtered.filter(s=>s.enabled).length}</span><span>· 平均分 ${avg}</span></div>
+    <div class="space-y-2">${filtered.map(skillCard).join('')}</div>
+  </div>`;
+}
+
+function renderPipeline() {
+  let resHtml = '';
+  if (pipelineResult) {
+    const r = pipelineResult;
+    resHtml = `<div class="space-y-4 mt-4">
+      <div><h3 class="text-sm font-medium mb-2">🧩 拆解结果 (${r.subTasks.length} 个子任务)</h3>
+        <div class="space-y-2">${r.subTasks.map((st,i)=>`<div class="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface">
+          <div class="h-7 w-7 rounded-full bg-primary-light text-primary flex items-center justify-center text-xs font-bold shrink-0">${i+1}</div>
+          <div class="flex-1 min-w-0"><div class="text-sm">${st.desc}</div><div class="text-xs text-muted mt-0.5">${st.skill} · 置信度 ${st.conf}%${i>0?`<span class="ml-2 text-primary">← 依赖步骤 ${i}</span>`:''}</div></div>
+        </div>`).join('')}</div>
+        <div class="mt-2 text-xs text-muted">执行顺序: ${r.order.map(id=>r.subTasks.find(s=>s.id===id)?.skill).join(' → ')}</div>
+      </div>
+      <div><h3 class="text-sm font-medium mb-2">📐 DAG 拓扑图</h3>
+        <div class="p-4 rounded-lg border border-border bg-surface font-mono text-xs text-muted whitespace-pre">${r.mermaid}</div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="p-3 rounded-lg border border-border bg-surface text-center"><div class="text-lg font-bold text-primary">${r.subTasks.length}</div><div class="text-xs text-muted">管道节点</div></div>
+        <div class="p-3 rounded-lg border border-border bg-surface text-center"><div class="text-lg font-bold text-green-600">${r.subTasks.length-1}</div><div class="text-xs text-muted">依赖边</div></div>
+        <div class="p-3 rounded-lg border border-border bg-surface text-center"><div class="text-lg font-bold text-blue-600">${Math.round(r.subTasks.reduce((a,s)=>a+s.conf,0)/r.subTasks.length)}%</div><div class="text-xs text-muted">平均置信度</div></div>
+      </div>
+    </div>`;
+  }
+  return `<div class="space-y-4">
+    <div class="flex gap-3">
+      <input type="text" placeholder="输入复杂任务，如: 帮我整理上周评审会纪要，提取待办，生成报告并发送邮件..."
+        value="${pipelineTask}" oninput="pipelineTask=this.value" onkeydown="if(event.key==='Enter')doDecompose()"
+        class="flex-1 px-4 py-3 rounded-lg border border-border bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-purple-200">
+      <button onclick="doDecompose()" ${!pipelineTask.trim()?'disabled':''}
+        class="px-5 py-3 rounded-lg bg-primary text-white text-sm font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 transition">
+        ${icons.play}拆解</button>
+    </div>
+    <div class="p-4 rounded-lg border border-dashed border-border bg-surface text-sm text-muted text-center">
+      💡 试试输入: <code class="text-primary">帮我整理上周评审会纪要，提取待办事项，生成文档报告，然后发邮件给所有参会人员</code>
+    </div>
+    ${resHtml}
+  </div>`;
+}
+
+function renderEvaluation() {
+  const avgScore = Math.round(SKILLS.reduce((a,s)=>a+s.score,0)/SKILLS.length);
+  const grades = {'A+':0,A:0,B:0,C:0,D:0,F:0};
+  SKILLS.forEach(s=>{const g=s.quality;if(grades.hasOwnProperty(g))grades[g]++});
+  const top3 = [...SKILLS].sort((a,b)=>b.score-a.score).slice(0,3);
+  const emojis = ['🥇','🥈','🥉'];
+
+  return `<div class="space-y-4">
+    <div class="grid grid-cols-4 gap-3">
+      <div class="p-4 rounded-lg border border-border bg-surface text-center"><div class="text-2xl font-bold">${SKILLS.length}</div><div class="text-xs text-muted mt-1">已评估技能</div></div>
+      <div class="p-4 rounded-lg border border-border bg-surface text-center"><div class="text-2xl font-bold text-primary">${avgScore}</div><div class="text-xs text-muted mt-1">平均分 /100</div></div>
+      <div class="p-4 rounded-lg border border-border bg-surface text-center"><div class="text-2xl font-bold text-green-600">${grades.A+grades['A+']}</div><div class="text-xs text-muted mt-1">A 级以上</div></div>
+      <div class="p-4 rounded-lg border border-border bg-surface text-center"><div class="text-2xl font-bold text-orange-600">${grades.C+grades.D+grades.F}</div><div class="text-xs text-muted mt-1">需改进</div></div>
+    </div>
+    <div><h3 class="text-sm font-medium mb-2">🏆 最佳技能</h3><div class="space-y-2">
+      ${top3.map((s,i)=>`<div class="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface">
+        <div class="text-lg">${emojis[i]}</div><div class="flex-1"><div class="text-sm font-medium">${s.name}</div><div class="text-xs text-muted">${s.id} · ${s.executions} 次执行</div></div>
+        <div class="flex items-center gap-3"><div class="w-24 h-2 bg-surface-raised rounded-full overflow-hidden"><div class="h-full rounded-full ${s.score>=85?'bg-green-500':s.score>=70?'bg-blue-500':'bg-yellow-500'}" style="width:${s.score}%"></div></div>
+        <span class="text-sm font-bold ${QUALITY_COLORS[s.quality]}">${s.quality}</span></div>
+      </div>`).join('')}
+    </div></div>
+    <div><h3 class="text-sm font-medium mb-2">📊 等级分布</h3>
+      <div class="p-4 rounded-lg border border-border bg-surface"><div class="flex items-end gap-2 h-20">
+        ${['A+','A','B','C','D','F'].map(g=>`<div class="flex-1 flex flex-col items-center gap-1">
+          <span class="text-xs text-muted">${grades[g]}</span>
+          <div class="w-full rounded-t" style="height:${Math.max(grades[g]*15,2)}px;background:${g==='A+'||g==='A'?'#22c55e':g==='B'?'#3b82f6':g==='C'?'#eab308':g==='D'?'#f97316':'#ef4444'};opacity:${grades[g]>0?0.9:0.2}"></div>
+          <span class="text-xs font-medium">${g}</span></div>`).join('')}
+      </div></div>
+    </div>
+    <div><h3 class="text-sm font-medium mb-2">📐 评估维度</h3>
+      <div class="grid grid-cols-5 gap-3">
+        ${[{name:'完整性',w:25,s:72},{name:'可用性',w:25,s:68},{name:'效率',w:15,s:75},{name:'可靠性',w:20,s:65},{name:'安全性',w:15,s:85}].map(d=>`<div class="p-3 rounded-lg border border-border bg-surface text-center">
+          <div class="text-sm font-medium">${d.name}</div><div class="text-lg font-bold text-primary mt-0.5">${d.s}</div><div class="text-xs text-muted">权重 ${d.w}%</div></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const tabs = [
+    { id:'registry', label:'技能注册中心', icon:icons.stack },
+    { id:'pipeline', label:'管道编排', icon:icons.play },
+    { id:'evaluation', label:'质量评估', icon:icons.chart },
+  ];
+  document.getElementById('app').innerHTML = `<div class="flex flex-col h-screen">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-border bg-surface shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="h-8 w-8 rounded-lg bg-primary-light flex items-center justify-center">${icons.sparkles}</div>
+        <div><h1 class="text-lg font-semibold">SkillDesk</h1><p class="text-xs text-muted">Skill-based Modular Agent Architecture</p></div>
+      </div>
+      <div class="flex items-center gap-1 bg-surface-raised rounded-lg p-0.5">
+        ${tabs.map(t=>`<button onclick="activeTab='${t.id}';render()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm transition ${activeTab===t.id?'tab-active':'tab-inactive'}">${t.icon}${t.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto"><div class="mx-auto w-full max-w-[960px] px-6 py-6">
+      ${activeTab==='registry'?renderRegistry():activeTab==='pipeline'?renderPipeline():renderEvaluation()}
+    </div></div>
+  </div>`;
+}
+
+function doDecompose() {
+  const t = pipelineTask.trim();
+  if (!t) return;
+  if (t.includes('会议')||t.includes('纪要')) {
+    pipelineResult = { subTasks:[
+      {id:'subtask-1',desc:'解析会议记录并提取关键信息和决策点',skill:'meeting-summary',conf:85},
+      {id:'subtask-2',desc:'生成结构化文档报告 (Word/PDF)',skill:'docx',conf:85},
+      {id:'subtask-3',desc:'撰写邮件并发送给所有参会人员',skill:'email-agent',conf:85},
+    ],order:['subtask-1','subtask-2','subtask-3'],
+    mermaid:'graph TD\n    A["📝 会议纪要处理"] --> B["📄 文档报告生成"]\n    B --> C["📧 邮件智能发送"]'};
+  } else if (t.includes('数据')||t.includes('分析')) {
+    pipelineResult = { subTasks:[
+      {id:'subtask-1',desc:'加载并清洗数据文件 (Excel/CSV)',skill:'data-analysis',conf:90},
+      {id:'subtask-2',desc:'执行统计分析与趋势检测',skill:'data-analysis',conf:85},
+      {id:'subtask-3',desc:'生成可视化图表和PPT报告',skill:'pptx',conf:80},
+    ],order:['subtask-1','subtask-2','subtask-3'],
+    mermaid:'graph TD\n    A["📊 数据加载清洗"] --> B["📈 统计趋势分析"]\n    B --> C["📽️ PPT报告生成"]'};
+  } else {
+    pipelineResult = { subTasks:[
+      {id:'subtask-1',desc:'理解任务意图并检索相关知识',skill:'knowledge-search',conf:70},
+      {id:'subtask-2',desc:'执行核心操作并生成结果',skill:'email-agent',conf:65},
+    ],order:['subtask-1','subtask-2'],
+    mermaid:'graph TD\n    A["🔍 意图理解与检索"] --> B["⚡ 核心操作执行"]'};
+  }
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

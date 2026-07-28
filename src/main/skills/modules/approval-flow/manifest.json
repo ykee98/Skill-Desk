@@ -1,0 +1,31 @@
+{
+  "id": "approval-flow",
+  "name": "智能审批流程",
+  "version": "1.0.0",
+  "description": "智能审批流程自动化：工单填写、审批链路由、进度追踪、异常提醒。支持请假/报销/采购/合同等多场景。",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "automation",
+  "state": "validated",
+  "triggers": ["提交审批", "审批流程", "请假申请", "报销审批", "approval", "工单", "审批"],
+  "keywords": ["approval", "workflow", "审批", "流程", "工单", "请假", "报销", "采购", "合同", "OA"],
+  "dependencies": [],
+  "tools": [
+    { "name": "create_request", "description": "创建审批请求", "parameters": { "type": "object", "properties": { "type": { "type": "string", "enum": ["leave", "expense", "purchase", "contract", "custom"] }, "title": { "type": "string" }, "amount": { "type": "number" }, "details": { "type": "string" }, "attachments": { "type": "array", "items": { "type": "string" } } }, "required": ["type", "title"] }, "requiresApproval": true },
+    { "name": "check_status", "description": "查询审批状态", "parameters": { "type": "object", "properties": { "requestId": { "type": "string" } }, "required": ["requestId"] } },
+    { "name": "get_approval_chain", "description": "获取审批链", "parameters": { "type": "object", "properties": { "type": { "type": "string" }, "amount": { "type": "number" } }, "required": ["type"] } },
+    { "name": "send_reminder", "description": "发送审批提醒", "parameters": { "type": "object", "properties": { "requestId": { "type": "string" }, "approverId": { "type": "string" }, "message": { "type": "string" } }, "required": ["requestId"] } },
+    { "name": "list_pending", "description": "列出待审批项", "parameters": { "type": "object", "properties": { "approverId": { "type": "string" }, "type": { "type": "string" } } } }
+  ],
+  "inputSchema": { "type": "object", "properties": { "action": { "type": "string", "enum": ["create", "check", "approve", "reject", "remind", "list"] }, "requestType": { "type": "string" }, "details": { "type": "object" } } },
+  "outputSchema": { "type": "object", "properties": { "requestId": { "type": "string" }, "status": { "type": "string" }, "chain": { "type": "array" }, "estimatedCompletion": { "type": "string" } } },
+  "executionMode": "sequential",
+  "estimatedTokens": 3000,
+  "examples": [
+    { "input": "帮我提交一个请假申请，明天下午半天", "output": "📋 请假申请已创建\n🔢 申请编号: LV-2026-0042\n👤 审批链: 直属上级 → 部门负责人\n⏱️ 预计完成: 4小时内\n💡 已自动附加工龄校验结果" },
+    { "input": "查看我需要审批的工单", "output": "📥 待审批 (3项):\n1. 🔴 紧急 - 采购申请 #PO-89 (¥5,200)\n2. 🟡 常规 - 请假申请 #LV-41\n3. 🟢 知会 - 合同续签 #CT-12" }
+  ],
+  "tags": ["office", "approval", "workflow", "OA", "automation"],
+  "isBuiltIn": false, "isOfficial": false, "enabled": true,
+  "createdAt": 1753641600000, "updatedAt": 1753641600000
+}

@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillDesk — AI 办公工作台</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
+  --text: #1e293b; --muted: #94a3b8; --primary: #6366f1; --primary-light: #eef2ff;
+  --green: #22c55e; --sidebar-w: 240px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.bg-surface { background: var(--surface); } .bg-bg { background: var(--bg); }
+.border-border { border-color: var(--border); } .text-foreground { color: var(--text); }
+.text-muted { color: var(--muted); } .text-primary { color: var(--primary); }
+.bg-primary { background: var(--primary); } .bg-primary-light { background: var(--primary-light); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: all 0.2s; }
+.card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+.card-clickable { cursor: pointer; } .card-clickable:active { transform: scale(0.98); }
+.btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 20px; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+.btn-ghost:hover { color: var(--text); border-color: var(--primary); }
+.input-field { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+.input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+.sidebar-item:hover { background: var(--primary-light); color: var(--primary); }
+.sidebar-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.chip-green { background: #f0fdf4; color: #16a34a; } .chip-purple { background: #f5f3ff; color: #7c3aed; }
+.chip-blue { background: #eff6ff; color: #2563eb; }
+.animate-in { animation: fadeSlide 0.3s ease-out; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.result-panel { max-height: 500px; overflow-y: auto; }
+.result-panel pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; line-height: 1.7; }
+.template-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; }
+.template-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.scene-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 16px; text-align: center; }
+.scene-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.float-btn { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 16px rgba(99,102,241,0.4); display: flex; align-items: center; justify-content: center; font-size: 24px; z-index: 999; transition: transform 0.2s; }
+.float-btn:hover { transform: scale(1.1); }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+@media (max-width: 768px) { .sidebar { display: none !important; } .main-content { margin-left: 0 !important; } .sidebar.open { display: flex !important; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; width: 260px; box-shadow: 4px 0 20px rgba(0,0,0,0.15); } }
+</style>
+</head>
+<body>
+
+<!-- Overlay (mobile / auth) -->
+<div id="overlay" class="hidden fixed inset-0 bg-black/40 z-[60]" onclick="closeMobileSidebar()"></div>
+
+<!-- ====== AUTH SCREEN ====== -->
+<div id="authScreen" class="fixed inset-0 bg-bg z-[100] flex items-center justify-center p-4">
+  <div class="w-full max-w-md space-y-6">
+    <div class="text-center space-y-2">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-primary-light flex items-center justify-center text-3xl">✨</div>
+      <h1 class="text-2xl font-bold text-foreground">SkillDesk</h1>
+      <p class="text-muted text-sm">AI 办公工作台 · 您的数智化办公助手</p>
+    </div>
+
+    <div id="authForm" class="card p-6 space-y-4">
+      <!-- Tabs -->
+      <div class="flex bg-bg rounded-lg p-0.5">
+        <button id="tabLogin" class="flex-1 py-2 text-sm font-medium rounded-md bg-surface shadow-sm text-foreground transition" onclick="switchAuthTab('login')">登录</button>
+        <button id="tabRegister" class="flex-1 py-2 text-sm font-medium rounded-md text-muted transition" onclick="switchAuthTab('register')">注册</button>
+      </div>
+
+      <!-- Login fields -->
+      <div id="loginFields">
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-foreground">用户名</label>
+          <input id="loginUser" type="text" class="input-field" placeholder="请输入用户名" autocomplete="username">
+        </div>
+        <div class="space-y-1.5 mt-3">
+          <label class="text-xs font-medium text-foreground">密码</label>
+          <input id="loginPass" type="password" class="input-field" placeholder="请输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()">
+        </div>
+        <div class="flex items-center gap-2 mt-3">
+          <input id="rememberMe" type="checkbox" class="w-4 h-4 accent-purple-600">
+          <label for="rememberMe" class="text-xs text-muted cursor-pointer">记住账号</label>
+        </div>
+        <button class="btn-primary w-full mt-3 py-2.5" onclick="handleLogin()">登 录</button>
+        <p class="text-xs text-muted text-center mt-2">Demo 体验账号: demo / demo123</p>
+      </div>
+
+      <!-- Register fields (hidden by default) -->
+      <div id="registerFields" class="hidden">
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-foreground">用户名</label>
+          <input id="regUser" type="text" class="input-field" placeholder="3-20位字母或数字">
+        </div>
+        <div class="space-y-1.5 mt-3">
+          <label class="text-xs font-medium text-foreground">密码</label>
+          <input id="regPass" type="password" class="input-field" placeholder="至少4位密码">
+        </div>
+        <div class="space-y-1.5 mt-3">
+          <label class="text-xs font-medium text-foreground">确认密码</label>
+          <input id="regPassAgain" type="password" class="input-field" placeholder="再次输入密码" onkeydown="if(event.key==='Enter')handleRegister()">
+        </div>
+        <button class="btn-primary w-full mt-4 py-2.5" onclick="handleRegister()">注 册</button>
+      </div>
+
+      <div id="authError" class="hidden text-xs text-red-500 text-center"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== SIDEBAR ====== -->
+<aside id="sidebar" class="sidebar fixed left-0 top-0 bottom-0 flex flex-col bg-surface border-r border-border z-40" style="width:var(--sidebar-w)">
+  <div class="flex items-center gap-3 px-4 py-5 border-b border-border">
+    <div class="w-9 h-9 rounded-xl bg-primary-light flex items-center justify-center text-lg">✨</div>
+    <div><div class="font-semibold text-sm text-foreground">AI 办公工作台</div><div class="text-xs text-muted">SkillDesk</div></div>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+    <div class="sidebar-item active" data-nav="home" onclick="switchView('home', this)">
+      <span>🏠</span> 工作台首页
+    </div>
+    <div class="sidebar-item" data-nav="assistants" onclick="switchView('assistants', this)">
+      <span>🤖</span> AI 助手库
+    </div>
+    <div class="sidebar-item" data-nav="workflow" onclick="switchView('workflow', this)">
+      <span>⚡</span> 自动化工作流
+    </div>
+    <div class="sidebar-item" data-nav="shortcuts" onclick="switchView('shortcuts', this)">
+      <span>📌</span> 我的快捷指令
+    </div>
+    <div class="sidebar-item" data-nav="history" onclick="switchView('history', this)">
+      <span>📋</span> 历史记录
+    </div>
+    <div class="pt-3 pb-1 px-2"><span class="text-xs font-medium text-muted uppercase tracking-wider">办公场景</span></div>
+    <div class="sidebar-item" data-nav="scene-writing" onclick="switchView('scene-writing', this)"><span>📝</span> 写作与公文</div>
+    <div class="sidebar-item" data-nav="scene-data" onclick="switchView('scene-data', this)"><span>📊</span> 报表与数据</div>
+    <div class="sidebar-item" data-nav="scene-schedule" onclick="switchView('scene-schedule', this)"><span>📅</span> 日程与协同</div>
+    <div class="sidebar-item" data-nav="scene-approval" onclick="switchView('scene-approval', this)"><span>✅</span> 审批与流程</div>
+    <div class="sidebar-item" data-nav="scene-knowledge" onclick="switchView('scene-knowledge', this)"><span>🔍</span> 知识检索</div>
+  </nav>
+  <div class="px-4 py-3 border-t border-border text-xs space-y-1">
+    <div class="flex items-center justify-between">
+      <span><span class="text-muted">👤 </span><span id="sidebarUser" class="text-foreground font-medium"></span></span>
+      <span>
+        <button class="text-muted hover:text-red-500 transition" onclick="resetAllData()" title="重置数据">🔄</button>
+        <button class="ml-1 text-muted hover:text-red-500 transition" onclick="handleLogout()" title="退出登录">⏻</button>
+      </span>
+    </div>
+    <div><span class="text-muted">今日已处理 </span><span class="text-primary font-semibold" id="counter-today">0</span><span class="text-muted"> 个任务</span></div>
+    <div><span class="text-muted">📋 历史记录 </span><span class="text-foreground font-medium" id="counter-history">0</span><span class="text-muted"> 条</span></div>
+    <div class="cursor-pointer text-muted hover:text-foreground transition" onclick="toggleStats()">
+      📊 <span id="statsToggleLabel">展开统计</span>
+    </div>
+    <div id="statsDetail" class="hidden space-y-0.5 pl-1">
+      <div>累计使用：<b class="text-primary" id="stats-uses">0</b> 次</div>
+      <div>累计省时：<b class="text-green-600" id="stats-saved">0</b></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ====== MAIN ====== -->
+<main id="main" class="main-content min-h-screen transition-all" style="margin-left:var(--sidebar-w)">
+  <div id="view-content" class="max-w-5xl mx-auto px-6 py-6"></div>
+</main>
+
+<!-- Float button -->
+<button class="float-btn" onclick="toggleFloatSidebar()" title="显示/隐藏侧边栏">✨</button>
+
+<script>
+// ============================================================================
+// CONSTANTS — 助手定义（静态元数据，不含使用数据）
+// ============================================================================
+const ASSISTANTS_DEF = [
+  { id:'meeting-summary', name:'会议纪要助手', icon:'🎙️', cat:'日程与协同', desc:'上传录音或粘贴记录，自动生成结构化会议纪要，提取待办事项', color:'#6366f1', scene:'scene-schedule' },
+  { id:'email-agent',    name:'邮件智能起草', icon:'📧', cat:'写作与公文', desc:'一句话描述需求，自动生成专业邮件，支持多种语气和模板', color:'#22c55e', scene:'scene-writing' },
+  { id:'data-analysis',  name:'数据报表分析', icon:'📊', cat:'报表与数据', desc:'拖入 Excel/CSV，自动分析趋势、生成图表和洞察报告', color:'#f97316', scene:'scene-data' },
+  { id:'schedule-manager', name:'日程管家', icon:'📅', cat:'日程与协同', desc:'查空闲、约会议、设提醒，自动检测时间冲突', color:'#3b82f6', scene:'scene-schedule' },
+  { id:'knowledge-search', name:'知识库检索', icon:'🔍', cat:'知识检索', desc:'搜遍公司所有文档，用自然语言提问，秒回带引用来源', color:'#8b5cf6', scene:'scene-knowledge' },
+  { id:'approval-flow', name:'审批流程助手', icon:'✅', cat:'审批与流程', desc:'请假、报销、采购一键提交，自动路由审批链，实时追踪进度', color:'#ec4899', scene:'scene-approval' },
+  { id:'docx',           name:'公文写作助手', icon:'📄', cat:'写作与公文', desc:'生成报告、合同、方案等专业文档，支持模板和格式排版', color:'#14b8a6', scene:'scene-writing' },
+  { id:'pptx',           name:'演示文稿生成', icon:'📽️', cat:'写作与公文', desc:'输入大纲自动生成精美PPT，支持多种风格模板', color:'#f59e0b', scene:'scene-writing' },
+];
+
+const TEMPLATES_DEF = [
+  { id:'t1', icon:'🎙️', title:'生成会议纪要', desc:'上传录音或粘贴会议记录\n自动提取待办事项与要点', action:'meeting-summary', color:'#6366f1' },
+  { id:'t2', icon:'📊', title:'周报智能生成', desc:'一键聚合本周邮件与日程\n输出格式化周报', action:'email-agent', color:'#22c55e' },
+  { id:'t3', icon:'📈', title:'数据一键报表', desc:'拖入 Excel 自动分析\n关键趋势并生成图表', action:'data-analysis', color:'#f97316' },
+  { id:'t4', icon:'📧', title:'邮件智能起草', desc:'描述需求自动生成邮件\n支持正式/轻松多种风格', action:'email-agent', color:'#3b82f6' },
+  { id:'t5', icon:'📋', title:'合同审查助手', desc:'上传合同自动审查\n标出风险条款和建议', action:'approval-flow', color:'#ec4899' },
+  { id:'t6', icon:'🔍', title:'智能知识问答', desc:'用自然语言搜公司文档\n秒回带来源引用', action:'knowledge-search', color:'#8b5cf6' },
+];
+
+const SCENE_NAMES = {
+  'scene-writing':'📝 写作与公文', 'scene-data':'📊 报表与数据',
+  'scene-schedule':'📅 日程与协同', 'scene-approval':'✅ 审批与流程',
+  'scene-knowledge':'🔍 知识检索'
+};
+
+// ============================================================================
+// USER DATA STORE
+// ============================================================================
+function getStorageKey(username) { return 'skilldesk_u_' + username.toLowerCase(); }
+
+function createFreshUserData() {
+  return {
+    stats: {},
+    activities: [],
+    history: [],
+    // Chat conversations: [{ id, title, messages: [{role,content,time}], createdAt }]
+    conversations: [],
+    todayCount: 0,
+    todayDate: new Date().toDateString(),
+    createdAt: Date.now(),
+  };
+}
+
+function loadUserData(username) {
+  const key = getStorageKey(username);
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const data = JSON.parse(raw);
+      // Ensure all required fields exist (migration from older data format)
+      if (!data.history) data.history = [];
+      if (!data.conversations) data.conversations = [];
+      if (!data.stats) data.stats = {};
+      if (!data.activities) data.activities = [];
+      if (typeof data.todayCount !== 'number') data.todayCount = 0;
+      // Reset today counter if it's a new day
+      if (data.todayDate !== new Date().toDateString()) {
+        data.todayCount = 0;
+        data.todayDate = new Date().toDateString();
+      }
+      return data;
+    }
+  } catch(e) { /* corrupt data, start fresh */ }
+  return createFreshUserData();
+}
+
+function saveUserData(username, data) {
+  const key = getStorageKey(username);
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(e) { /* quota exceeded */ }
+}
+
+function getOrCreateStats(data, assistantId) {
+  if (!data.stats[assistantId]) {
+    data.stats[assistantId] = { uses: 0, savedMinutes: 0, successCount: 0, failCount: 0 };
+  }
+  return data.stats[assistantId];
+}
+
+// ============================================================================
+// AUTH STATE
+// ============================================================================
+let currentUser = null;     // { username }
+let userData = null;        // per-user stats/activities
+let authTab = 'login';
+
+function switchAuthTab(tab) {
+  authTab = tab;
+  document.getElementById('tabLogin').className = tab === 'login'
+    ? 'flex-1 py-2 text-sm font-medium rounded-md bg-surface shadow-sm text-foreground transition'
+    : 'flex-1 py-2 text-sm font-medium rounded-md text-muted transition';
+  document.getElementById('tabRegister').className = tab === 'register'
+    ? 'flex-1 py-2 text-sm font-medium rounded-md bg-surface shadow-sm text-foreground transition'
+    : 'flex-1 py-2 text-sm font-medium rounded-md text-muted transition';
+  document.getElementById('loginFields').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('registerFields').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('authError').classList.add('hidden');
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function handleLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
+  const remember = document.getElementById('rememberMe').checked;
+  if (!username) return showAuthError('请输入用户名');
+  if (!password) return showAuthError('请输入密码');
+
+  const creds = getStoredCredentials();
+  const stored = creds[username.toLowerCase()];
+  if (!stored) return showAuthError('用户名不存在，请先注册');
+  if (stored.password !== password) return showAuthError('密码错误');
+
+  // Remember me
+  if (remember) {
+    localStorage.setItem('skilldesk_remembered', username);
+  } else {
+    localStorage.removeItem('skilldesk_remembered');
+  }
+
+  loginSuccess(username);
+}
+
+function handleRegister() {
+  const username = document.getElementById('regUser').value.trim();
+  const password = document.getElementById('regPass').value.trim();
+  const passAgain = document.getElementById('regPassAgain').value.trim();
+
+  if (!username) return showAuthError('请输入用户名');
+  if (!/^[a-zA-Z0-9\u4e00-\u9fa5_-]{3,20}$/.test(username)) return showAuthError('用户名需 3-20 位字母/数字/中文');
+  if (!password || password.length < 4) return showAuthError('密码至少 4 位');
+  if (password !== passAgain) return showAuthError('两次密码不一致');
+
+  const creds = getStoredCredentials();
+  if (creds[username.toLowerCase()]) return showAuthError('用户名已存在，请直接登录');
+
+  // Save credentials
+  creds[username.toLowerCase()] = { username, password, registeredAt: Date.now() };
+  saveStoredCredentials(creds);
+
+  loginSuccess(username);
+}
+
+function getStoredCredentials() {
+  try { return JSON.parse(localStorage.getItem('skilldesk_credentials') || '{}'); } catch(e) { return {}; }
+}
+function saveStoredCredentials(creds) {
+  try { localStorage.setItem('skilldesk_credentials', JSON.stringify(creds)); } catch(e) {}
+}
+
+function loginSuccess(username) {
+  currentUser = { username };
+  userData = loadUserData(username);
+  // Hide auth screen
+  document.getElementById('authScreen').style.display = 'none';
+  // Update UI
+  document.getElementById('sidebarUser').textContent = username;
+  document.getElementById('counter-today').textContent = userData.todayCount;
+  document.getElementById('counter-history').textContent = (userData.history || []).length;
+  // Render
+  render();
+}
+
+function resetAllData() {
+  if (!currentUser || !userData) return;
+  if (!confirm('⚠️ 确认重置「' + currentUser.username + '」的所有数据？\n\n所有使用记录、历史结果将被清空，不可恢复。')) return;
+  userData = createFreshUserData();
+  saveUserData(currentUser.username, userData);
+  document.getElementById('counter-today').textContent = '0';
+  document.getElementById('counter-history').textContent = '0';
+  render();
+  showToast('✅ 数据已重置，全新开始');
+}
+
+function handleLogout() {
+  if (currentUser && userData) {
+    saveUserData(currentUser.username, userData);
+  }
+  currentUser = null;
+  userData = null;
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('authError').classList.add('hidden');
+}
+
+// ============================================================================
+// USAGE TRACKING
+// ============================================================================
+function recordUsage(assistantId, title, savedMinutes) {
+  if (!userData) return;
+  savedMinutes = savedMinutes || Math.floor(Math.random() * 25) + 5;
+
+  const stats = getOrCreateStats(userData, assistantId);
+  stats.uses++;
+  stats.savedMinutes += savedMinutes;
+  stats.successCount++;
+
+  userData.activities.unshift({
+    time: Date.now(),
+    assistantId,
+    title: title || ASSISTANTS_DEF.find(a=>a.id===assistantId)?.name || assistantId,
+    savedMinutes,
+  });
+  // Keep max 50 activities
+  if (userData.activities.length > 50) userData.activities.length = 50;
+
+  userData.todayCount++;
+  document.getElementById('counter-today').textContent = userData.todayCount;
+
+  saveUserData(currentUser.username, userData);
+}
+
+// ============================================================================
+// VIEW RENDERING
+// ============================================================================
+let currentView = 'home';
+let isProcessing = false;
+
+function iconSvg(name) {
+  const map = {
+    send: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>',
+    copy: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>',
+    doc: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>',
+    refresh: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>',
+    close: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>',
+  };
+  return map[name] || '';
+}
+
+function render() {
+  if (!currentUser) return;
+  const vc = document.getElementById('view-content');
+
+  // Save existing result panel before clearing
+  const existingPanel = document.getElementById('resultPanel');
+  const panelHTML = existingPanel ? existingPanel.outerHTML : null;
+
+  const views = { home: renderHome, assistants: renderAssistants, workflow: renderWorkflow, shortcuts: renderShortcuts, history: renderHistory };
+  const fn = views[currentView] || (currentView.startsWith('scene-') ? (()=>renderScene(currentView)) : renderHome);
+  vc.innerHTML = '<div class="animate-in space-y-6">' + fn() + '</div>';
+
+  // Restore result panel if it existed
+  if (panelHTML) {
+    const temp = document.createElement('div');
+    temp.innerHTML = panelHTML;
+    const restored = temp.firstChild;
+    vc.insertBefore(restored, vc.firstChild);
+    setTimeout(() => restored.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+}
+
+// -- helpers for computing stats from userData --
+function getAsstStats(id) {
+  if (!userData) return { uses: 0, savedMinutes: 0, successCount: 0, failCount: 0, rate: '—' };
+  const s = userData.stats[id];
+  if (!s) return { uses: 0, savedMinutes: 0, successCount: 0, failCount: 0, rate: '—' };
+  const total = s.successCount + s.failCount;
+  return { ...s, rate: total > 0 ? Math.round(s.successCount / total * 100) + '%' : '—' };
+}
+
+function fmtHours(minutes) {
+  if (minutes < 60) return minutes + 'min';
+  return (minutes / 60).toFixed(1) + 'h';
+}
+
+function totalUses() { return Object.values(userData?.stats||{}).reduce((a,s)=>a+s.uses,0); }
+function totalSavedMinutes() { return Object.values(userData?.stats||{}).reduce((a,s)=>a+s.savedMinutes,0); }
+
+function recentActivities(limit) {
+  return (userData?.activities || []).slice(0, limit);
+}
+
+
+// ===== AI PROVIDER REGISTRY =====
+const AI_PROVIDERS = {
+  'deepseek-chat': {
+    name: 'DeepSeek V3', provider: 'DeepSeek', format: 'openai',
+    endpoint: 'https://api.deepseek.com/v1/chat/completions',
+    keyLabel: 'DeepSeek API Key', keyUrl: 'https://platform.deepseek.com/api_keys',
+  },
+  'deepseek-reasoner': {
+    name: 'DeepSeek R1', provider: 'DeepSeek', format: 'openai',
+    endpoint: 'https://api.deepseek.com/v1/chat/completions',
+    keyLabel: 'DeepSeek API Key', keyUrl: 'https://platform.deepseek.com/api_keys',
+  },
+  'gemini-2.0-flash': {
+    name: 'Gemini 2.0 Flash', provider: 'Google', format: 'gemini',
+    endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+    keyLabel: 'Gemini API Key', keyUrl: 'https://aistudio.google.com/apikey',
+  },
+};
+
+function getActiveModel() {
+  return localStorage.getItem('skilldesk_model') || 'deepseek-chat';
+}
+function setActiveModel(id) {
+  localStorage.setItem('skilldesk_model', id);
+}
+function getKey(providerId) {
+  return localStorage.getItem('skilldesk_key_' + providerId) || '';
+}
+function setKey(providerId, key) {
+  localStorage.setItem('skilldesk_key_' + providerId, key.trim());
+}
+function getActiveKey() {
+  const model = getActiveModel();
+  const p = AI_PROVIDERS[model];
+  return p ? getKey(model) : '';
+}
+function hasApiKey() {
+  return !!getActiveKey();
+}
+
+async function callAI(userMessage, historyMessages, onChunk) {
+  const model = getActiveModel();
+  const provider = AI_PROVIDERS[model];
+  const key = getActiveKey();
+  if (!provider || !key) throw new Error('no_key');
+
+  // OpenAI-compatible API (DeepSeek, OpenAI, etc.)
+  if (provider.format === 'openai') {
+    const messages = [];
+    messages.push({ role: 'system', content: '你是专业的AI办公助手。请用中文回答，提供清晰有条理的回复。' });
+    for (const m of (historyMessages || [])) {
+      messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
+    }
+    messages.push({ role: 'user', content: userMessage });
+
+    const r = await fetch(provider.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: model, messages: messages, temperature: 0.7, max_tokens: 2048, stream: true }),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.error?.message || provider.provider + ' API请求失败 (' + r.status + ')');
+    }
+
+    // Stream reading
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '', buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6);
+        if (data === '[DONE]') continue;
+        try {
+          const json = JSON.parse(data);
+          const delta = json.choices?.[0]?.delta?.content;
+          if (delta) { fullText += delta; if (onChunk) onChunk(fullText); }
+        } catch (e) {}
+      }
+    }
+    return fullText || '(未返回内容)';
+  }
+
+  // Gemini API
+  if (provider.format === 'gemini') {
+    const contents = [];
+    for (const m of (historyMessages || [])) {
+      contents.push({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] });
+    }
+    contents.push({ role: 'user', parts: [{ text: userMessage }] });
+
+    const r = await fetch(provider.endpoint + '?key=' + key + '&alt=sse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: contents, generationConfig: { temperature: 0.7, maxOutputTokens: 2048 } }),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.error?.message || 'Gemini API请求失败 (' + r.status + ')');
+    }
+
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = '', buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try {
+          const json = JSON.parse(line.slice(6));
+          const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) { fullText += text; if (onChunk) onChunk(fullText); }
+        } catch (e) {}
+      }
+    }
+    return fullText || '(Gemini 未返回内容)';
+  }
+
+  throw new Error('Unsupported format: ' + provider.format);
+}
+
+function getApiKey() { return getActiveKey(); }
+function setApiKey(key) { setKey(getActiveModel(), key); }
+// ===== CONVERSATION STATE =====
+let currentConvId = null;
+let isChatting = false;
+
+function getActiveConv() {
+  if (!userData) return null;
+  if (currentConvId) return userData.conversations.find(c => c.id === currentConvId) || null;
+  return null;
+}
+function ensureConv() {
+  if (!userData) return null;
+  let conv = getActiveConv();
+  if (!conv) {
+    conv = { id: 'c_' + Date.now(), title: '新对话', messages: [], createdAt: Date.now() };
+    userData.conversations.unshift(conv);
+    currentConvId = conv.id;
+    saveUserData(currentUser.username, userData);
+  }
+  return conv;
+}
+function switchConv(convId) { currentConvId = convId; render(); }
+function newConversation() { currentConvId = null; render(); }
+function deleteConversation(convId) {
+  if (!userData) return;
+  if (!confirm('确定删除这个对话记录吗？此操作不可恢复。')) return;
+  userData.conversations = userData.conversations.filter(function(c) { return c.id !== convId; });
+  if (currentConvId === convId) currentConvId = null;
+  saveUserData(currentUser.username, userData);
+  render();
+  showToast('对话已删除');
+}
+
+function escapeHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg || isChatting || !userData) return;
+  input.value = ''; input.style.height = 'auto';
+  const conv = ensureConv();
+  conv.messages.push({ role: 'user', content: msg, time: Date.now() });
+  if (conv.messages.length === 1) {
+    conv.title = msg.slice(0, 30) + (msg.length > 30 ? '...' : '');
+  }
+  saveUserData(currentUser.username, userData);
+  userData.todayCount++;
+  document.getElementById('counter-today').textContent = userData.todayCount;
+  render();
+  scrollChatBottom();
+
+  if (!hasApiKey()) { showToast('请先设置 Gemini API Key'); return; }
+
+  isChatting = true;
+  render();
+  scrollChatBottom();
+
+  try {
+    const history = conv.messages.slice(0, -1);
+    const reply = await callAI(msg, history, function(fullText) {
+      const el = document.getElementById('streamingContent');
+      if (el) { el.textContent = fullText; }
+      scrollChatBottom();
+    });
+    const sb = document.getElementById('streamingBubble'); if (sb) { sb.querySelector('div:last-child').textContent = getTimeAgo(Date.now()); sb.removeAttribute('id'); }
+    conv.messages.push({ role: 'assistant', content: reply, time: Date.now() });
+    saveUserData(currentUser.username, userData);
+  } catch(e) {
+    if (e.message === 'no_key') {
+      conv.messages.push({ role: 'assistant', content: '请先设置 Gemini API Key，点击右上角 ⚙️ 按钮。\n\n免费获取：https://aistudio.google.com/apikey', time: Date.now() });
+    } else if (e.message.includes('quota') || e.message.includes('429') || e.message.includes('exceeded')) {
+      conv.messages.push({ role: 'assistant', content: '😅 Gemini 免费额度已用完（每日有请求次数限制）。\n\n解决方法：\n1. 等待几小时后重试（免费配额每天重置）\n2. 或换一个新的 API Key\n3. 或在 Google Cloud 开启付费（按量计费，很便宜）\n\n在此期间，你仍然可以使用下方的办公模板功能 ✨', time: Date.now() });
+    } else {
+      conv.messages.push({ role: 'assistant', content: '抱歉，请求失败：' + e.message, time: Date.now() });
+    }
+  }
+  isChatting = false;
+  render();
+  scrollChatBottom();
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function quickChat(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChat();
+}
+
+function scrollChatBottom() {
+  setTimeout(() => {
+    const el = document.getElementById('chatMessages');
+    if (el) el.scrollTop = el.scrollHeight;
+  }, 100);
+}
+
+
+function showApiKeyDialog() {
+  const model = getActiveModel();
+  const currentKey = getActiveKey();
+  const provider = AI_PROVIDERS[model];
+
+  // Build model options
+  let modelOptions = '';
+  for (const [id, p] of Object.entries(AI_PROVIDERS)) {
+    modelOptions += '<option value="' + id + '"' + (id === model ? ' selected' : '') + '>' + p.name + '</option>';
+  }
+
+  const html = [
+    '<div id="settingsOverlay" class="fixed inset-0 bg-black/40 z-[200] flex items-center justify-center p-4" onclick="if(event.target===this)closeSettings()">',
+    '<div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4 animate-in">',
+    '<div class="flex items-center justify-between">',
+    '<h2 class="text-lg font-bold text-foreground">⚙️ AI 模型设置</h2>',
+    '<button class="text-muted hover:text-foreground" onclick="closeSettings()">✕</button>',
+    '</div>',
+
+    '<div class="space-y-1.5">',
+    '<label class="text-xs font-medium text-foreground">选择模型</label>',
+    '<select id="settingsModel" class="input-field" onchange="onSettingsModelChange()">' + modelOptions + '</select>',
+    '</div>',
+
+    '<div id="settingsKeySection" class="space-y-1.5">',
+    '<label class="text-xs font-medium text-foreground">' + (provider ? provider.keyLabel : 'API Key') + '</label>',
+    '<div class="flex gap-2">',
+    '<input id="settingsKey" type="password" class="input-field flex-1" placeholder="输入 API Key..." value="' + currentKey.replace(/"/g,'&quot;') + '">',
+    '</div>',
+    '<a href="' + (provider ? provider.keyUrl : '#') + '" target="_blank" class="text-xs text-primary underline">📎 获取 ' + (provider ? provider.provider : '') + ' API Key</a>',
+    '</div>',
+
+    '<div class="flex gap-2 pt-2">',
+    '<button class="btn-ghost flex-1" onclick="closeSettings()">取消</button>',
+    '<button class="btn-primary flex-1" onclick="saveSettings()">💾 保存设置</button>',
+    '</div>',
+    '</div></div>',
+  ].join('');
+
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  document.body.appendChild(div.firstChild);
+}
+
+function onSettingsModelChange() {
+  const model = document.getElementById('settingsModel').value;
+  const p = AI_PROVIDERS[model];
+  if (p) {
+    document.getElementById('settingsKey').value = getKey(model);
+    const label = document.querySelector('#settingsKeySection label');
+    if (label) label.textContent = p.keyLabel;
+    const link = document.querySelector('#settingsKeySection a');
+    if (link) { link.href = p.keyUrl; link.textContent = '📎 获取 ' + p.provider + ' API Key'; }
+  }
+}
+
+function saveSettings() {
+  const model = document.getElementById('settingsModel').value;
+  const key = document.getElementById('settingsKey').value.trim();
+  setActiveModel(model);
+  setKey(model, key);
+  closeSettings();
+  showToast('✅ 设置已保存（当前：' + (AI_PROVIDERS[model]?.name || model) + '）');
+  render();
+}
+
+function closeSettings() {
+  const overlay = document.getElementById('settingsOverlay');
+  if (overlay) overlay.remove();
+}
+// ===== HOME =====
+function renderHome() {
+  const activities = recentActivities(5);
+  const conv = getActiveConv();
+  const messages = conv ? conv.messages : [];
+  const hasKey = hasApiKey();
+
+  let html = '';
+  html += '<div>';
+  html += '<div class="flex items-center justify-between">';
+  html += '<div><h1 class="text-2xl font-bold text-foreground">👋 你好，' + currentUser.username + '</h1>';
+  html += '<p class="text-muted text-sm mt-1">我是你的 AI 办公助手，可以聊天、写文档、分析数据、处理任务</p></div>';
+  html += '<div class="flex items-center gap-2">';
+  html += '<button class="btn-ghost text-xs flex items-center gap-1" onclick="showApiKeyDialog()" title="API 设置">⚙️ ' + (hasKey ? '已连接 Gemini' : '设置 API Key') + '</button>';
+  if ((userData?.conversations||[]).length > 0) html += '<button class="btn-ghost text-xs" onclick="newConversation()">💬 新对话</button>';
+  html += '</div></div>';
+
+  // Chat area
+  html += '<div class="card flex flex-col mt-4" style="min-height:360px;max-height:520px">';
+  html += '<div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3" style="min-height:280px;max-height:420px">';
+
+  if (messages.length === 0) {
+    html += '<div class="text-center text-muted py-12 space-y-3">';
+    html += '<div class="text-4xl">✨</div>';
+    html += '<p class="text-sm">开始对话吧，任何问题都可以问我</p>';
+    html += '<div class="flex justify-center gap-2 flex-wrap">';
+    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'帮我写一份本周工作周报\')">📊 写周报</button>';
+    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'分析远程办公的优缺点\')">💡 分析话题</button>';
+    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'帮我翻译：Hello, how are you?\')">🌐 翻译</button>';
+    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'解释一下什么是机器学习\')">📚 学习</button>';
+    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'给我一些提高工作效率的建议\')">⚡ 效率</button>';
+    html += '</div></div>';
+  } else {
+    for (const m of messages) {
+      const isUser = m.role === 'user';
+      html += '<div class="flex ' + (isUser ? 'justify-end' : 'justify-start') + '">';
+      html += '<div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ' + (isUser ? 'bg-primary text-white' : 'bg-bg border border-border') + '">';
+      html += '<div style="white-space:pre-wrap;word-break:break-word">' + escapeHtml(m.content) + '</div>';
+      html += '<div class="text-xs mt-1 ' + (isUser ? 'text-white/60' : 'text-muted') + '">' + getTimeAgo(m.time) + '</div>';
+      html += '</div></div>';
+    }
+  }
+  if (isChatting) {
+    html += '<div class="flex justify-start"><div class="bg-bg border border-border rounded-2xl px-4 py-2.5 text-sm text-muted"><div id="streamingBubble" class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm bg-bg border border-border"><div id="streamingContent" style="white-space:pre-wrap;word-break:break-word"></div><div class="text-xs mt-1 text-muted">● 生成中...</div></div></div></div>';
+  }
+  html += '</div>';
+
+  // Input
+  html += '<div class="border-t border-border p-3 flex gap-2">';
+  html += '<textarea id="chatInput" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行..." class="flex-1 resize-none text-sm outline-none px-3 py-2 rounded-xl border border-border focus:border-primary transition" style="max-height:100px" onkeydown="handleChatKey(event)" oninput="this.style.height=\'auto\';this.style.height=Math.min(this.scrollHeight,100)+\'px\'"></textarea>';
+  html += '<button id="chatSendBtn" class="btn-primary flex items-center gap-1 px-4" onclick="sendChat()"' + (!hasKey ? ' disabled style="opacity:0.4"' : '') + '><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg></button>';
+  html += '</div></div>';
+
+  // API key warning
+  if (!hasKey) {
+    html += '<div class="card p-3 bg-yellow-50 border-yellow-200 text-sm text-yellow-800 mt-2 flex items-center gap-2"><span>⚠️</span> 尚未设置 Gemini API Key，<button class="underline font-medium" onclick="showApiKeyDialog()">点此设置</button>（免费获取：<a href="https://aistudio.google.com/apikey" target="_blank" class="underline">aistudio.google.com</a>）</div>';
+  }
+
+  // Conversation tabs
+  if ((userData?.conversations||[]).length > 1) {
+    html += '<div class="mt-2 flex gap-2 overflow-x-auto pb-1">';
+    for (const c of (userData.conversations||[]).slice(0, 15)) {
+      const active = c.id === currentConvId;
+      html += '<span class="shrink-0 inline-flex items-center gap-0.5 text-xs px-3 py-1 rounded-full border ' + (active ? 'bg-primary-light border-primary text-primary font-medium' : 'border-border text-muted hover:border-primary') + ' transition">';
+      html += '<span class="cursor-pointer" onclick="switchConv(\'' + c.id + '\')">💬 ' + escapeHtml(c.title.slice(0, 15)) + (c.title.length > 15 ? '...' : '') + '</span>';
+      html += '<span class="cursor-pointer text-muted hover:text-red-500 ml-0.5" onclick="event.stopPropagation();deleteConversation(\'' + c.id + '\')" title=\"删除对话\">×</span>';
+      html += '</span>';
+    }
+    html += '</div>';
+  }
+
+  // Office templates
+  html += '<details class="mt-4" open><summary class="text-base font-semibold text-foreground cursor-pointer mb-3">⚡ 高频办公模板</summary><div class="grid grid-cols-3 gap-3">';
+  for (const t of TEMPLATES_DEF) {
+    html += '<div class="card card-clickable template-card" onclick="useTemplate(\'' + t.action + '\',\'' + t.title + '\')"><div class="template-icon" style="background:' + t.color + '15">' + t.icon + '</div><div class="flex-1"><div class="font-medium text-sm">' + t.title + '</div><div class="text-xs text-muted mt-1 whitespace-pre-line">' + t.desc + '</div></div></div>';
+  }
+  html += '</div></details>';
+
+  // Recent activity
+  html += '<div><h2 class="text-base font-semibold text-foreground mb-3 mt-4">🕐 最近使用</h2><div class="card divide-y divide-border">';
+  if (activities.length === 0) {
+    html += '<div class="px-4 py-8 text-center text-muted text-sm">还没有使用记录<br>开始对话或使用模板吧 ✨</div>';
+  } else {
+    for (const r of activities.slice(0, 8)) {
+      const a = ASSISTANTS_DEF.find(a => a.id === r.assistantId);
+      html += '<div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition" onclick="useTemplate(\'' + r.assistantId + '\',\'' + r.title + '\')"><span class="text-lg">' + (a?.icon || '📦') + '</span><span class="flex-1 text-sm">' + r.title + '</span><span class="text-xs text-muted">' + getTimeAgo(r.time) + '</span></div>';
+    }
+  }
+  html += '</div></div></div>';
+
+  return html;
+}
+// ===== ASSISTANTS =====
+function renderAssistants() {
+  return `
+  <div class="flex items-center justify-between">
+    <div><h1 class="text-xl font-bold text-foreground">🤖 AI 助手库</h1><p class="text-sm text-muted mt-1">选择一个助手开始工作，或直接在首页输入框描述你的需求</p></div>
+    <input type="text" placeholder="搜索助手..." oninput="filterAssistants(this.value)" class="input-field w-48">
+  </div>
+  <div id="assistantGrid" class="grid grid-cols-2 gap-3">
+    ${ASSISTANTS_DEF.map(a=>{
+      const s = getAsstStats(a.id);
+      return `
+      <div class="card card-clickable p-4 flex gap-4" onclick="useTemplate('${a.id}','${a.desc.split('。')[0]}')" data-id="${a.id}">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${a.color}15">${a.icon}</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2"><span class="font-medium text-sm">${a.name}</span><span class="chip chip-purple">${a.cat}</span></div>
+          <div class="text-xs text-muted mt-1 line-clamp-2">${a.desc}</div>
+          <div class="flex items-center gap-3 mt-2 text-xs">
+            ${s.uses > 0
+              ? `<span class="text-muted">🕐 已省时 <b class="text-green-600">${fmtHours(s.savedMinutes)}</b></span><span class="text-muted">📊 使用 <b>${s.uses}</b> 次</span><span class="text-muted">✅ 成功率 <b>${s.rate}</b></span>`
+              : '<span class="text-muted">🆕 尚未使用</span>'}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ===== WORKFLOW & SHORTCUTS & SCENES =====
+function renderWorkflow() {
+  return `
+  <div><h1 class="text-xl font-bold text-foreground">⚡ 自动化工作流</h1><p class="text-sm text-muted mt-1">把多个操作串成一条龙：输入一句话，AI 自动拆解并执行</p></div>
+  <div class="card p-4 space-y-3">
+    <label class="text-sm font-medium">描述你的复杂任务</label>
+    <div class="flex gap-3">
+      <textarea id="wfInput" rows="2" placeholder="例如：帮我整理上周评审会纪要，提取待办事项，生成Word报告，然后发邮件给所有参会人员..."
+        class="flex-1 input-field resize-none" style="border-radius:12px;padding:12px 16px"></textarea>
+      <button class="btn-primary flex items-center gap-2 h-fit self-end" onclick="runWorkflow()">▶ 开始执行</button>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn-ghost text-xs" onclick="document.getElementById('wfInput').value='整理会议纪要 → 生成报告 → 发邮件';runWorkflow()">📋 会议→文档→邮件</button>
+      <button class="btn-ghost text-xs" onclick="document.getElementById('wfInput').value='分析销售数据 → 生成图表 → 制作PPT';runWorkflow()">📊 数据→图表→PPT</button>
+      <button class="btn-ghost text-xs" onclick="document.getElementById('wfInput').value='审查合同 → 标注风险 → 生成修改建议';runWorkflow()">📋 合同审查流程</button>
+    </div>
+  </div>
+  <div id="wfResult"></div>`;
+}
+
+function renderShortcuts() {
+  return `
+  <div class="flex items-center justify-between">
+    <div><h1 class="text-xl font-bold text-foreground">📌 我的快捷指令</h1><p class="text-sm text-muted mt-1">你常用的工作模板，一键启动</p></div>
+    <span class="text-xs text-muted">💡 在首页输入你想要的快捷指令即可自动创建</span>
+  </div>
+  <div class="grid grid-cols-2 gap-3">${TEMPLATES_DEF.map(t=>`
+    <div class="card card-clickable p-4 flex gap-4" onclick="useTemplate('${t.action}','${t.title}')">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${t.color}15">${t.icon}</div>
+      <div class="flex-1"><div class="font-medium text-sm">${t.title}</div><div class="text-xs text-muted mt-1">${t.desc.split('\\n')[0]}</div><div class="mt-2"><span class="chip chip-green">一键执行</span></div></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderScene(sceneId) {
+  const label = SCENE_NAMES[sceneId] || sceneId;
+  const items = ASSISTANTS_DEF.filter(a=>a.scene===sceneId);
+  return `
+  <div><h1 class="text-xl font-bold text-foreground">${label}</h1><p class="text-sm text-muted mt-1">${items.length} 个可用助手</p></div>
+  <div class="grid grid-cols-2 gap-3">${items.map(a=>{
+    const s = getAsstStats(a.id);
+    return `
+    <div class="card card-clickable p-4 flex gap-4" onclick="useTemplate('${a.id}','${a.desc.split('。')[0]}')">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${a.color}15">${a.icon}</div>
+      <div class="flex-1"><div class="font-medium text-sm">${a.name}</div><div class="text-xs text-muted mt-1">${a.desc}</div>
+        <div class="text-xs text-muted mt-2">${s.uses > 0 ? `🕐 省时 <b class="text-green-600">${fmtHours(s.savedMinutes)}</b> · 📊 <b>${s.uses}</b> 次 · ✅ ${s.rate}` : '🆕 尚未使用'}</div></div>
+    </div>`}).join('')}
+  </div>`;
+}
+
+// ============================================================================
+// RESULT PANEL
+// ============================================================================
+function showResultPanel(title, assistantId) {
+  const assistant = ASSISTANTS_DEF.find(a=>a.id===assistantId) || ASSISTANTS_DEF[0];
+  const sampleContent = generateSample(assistantId);
+
+  const existing = document.getElementById('resultPanel');
+  if (existing) existing.remove();
+
+  const panel = document.createElement('div');
+  panel.id = 'resultPanel';
+  panel.className = 'animate-in card p-5 space-y-4';
+  panel.style.border = '2px solid #6366f1';
+  panel.style.boxShadow = '0 0 0 8px rgba(99,102,241,0.06)';
+  panel.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">${assistant.icon}</span><span class="font-semibold text-sm">${assistant.name}</span><span class="chip chip-green">✅ 处理完成</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn-ghost flex items-center gap-1" onclick="copyResult()">${iconSvg('copy')} 复制</button>
+        <button class="btn-ghost flex items-center gap-1" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost flex items-center gap-1" onclick="refineResult()">${iconSvg('refresh')} 换个语气</button>
+        <button class="btn-ghost" onclick="document.getElementById('resultPanel').remove();render();">${iconSvg('close')}</button>
+      </div>
+    </div>
+    <div class="result-panel bg-bg rounded-xl p-5 border border-border"><pre>${sampleContent}</pre></div>
+    <div class="flex items-center gap-3 text-xs text-muted">
+      <span>🕐 本次省时约 <b class="text-green-600">15 分钟</b></span><span>·</span><span>✅ AI 生成内容，请审核后使用</span><span>·</span>
+      <button class="text-primary hover:underline" onclick="refineResult()">不满意？点此优化</button>
+    </div>`;
+
+  const vc = document.getElementById('view-content');
+  vc.insertBefore(panel, vc.firstChild);
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function generateSample(id) {
+  const map = {
+    'meeting-summary': `📋 产品评审会纪要\n━━━━━━━━━━━━━━━━━━\n📅 日期：2026年7月28日 14:00-15:30\n👥 参会人：张三、李四、王五\n📝 记录人：AI 自动生成\n\n## 决策事项\n1. ✅ V3.0采用微服务架构\n2. ✅ 开发周期8周，分3个迭代\n\n## 待办事项\n| 任务 | 负责人 | 截止 |\n|------|--------|------|\n| 技术方案设计 | 张三 | 8/1 |\n| UI原型 | 李四 | 8/3 |`,
+    'email-agent': `📧 主题：项目进度同步 — V3.0升级周报\n\n各位团队成员：\n\n本周进展：\n1. 技术方案设计完成度 85%\n2. UI原型设计已启动\n3. 数据库迁移方案评审通过\n\n下阶段重点：前端框架升级兼容性测试。\n\n此致\n项目组`,
+    'data-analysis': `📊 2026年Q2销售数据分析\n━━━━━━━━━━━━━━━━━━\n\n## 核心发现\n1. 📈 Q2总销售额同比增长 23.5%\n2. 🏆 华东区贡献最大（占比38%）\n3. ⚡ 产品线B增速最快（+34.2%）\n\n## 建议\n- 增加华东区库存\n- 复制B产品线经验`,
+  };
+  return map[id] || `✅ 处理完成！\n\n这是 AI 为你生成的结果。\n\n可以：复制 · 导出Word · 换个语气 · 继续优化`;
+}
+
+// ============================================================================
+// ACTIONS
+// ============================================================================
+function switchView(view, sidebarEl) {
+  currentView = view;
+  document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+  if (sidebarEl) sidebarEl.classList.add('active');
+  else {
+    const nav = document.querySelector(`.sidebar-item[data-nav="${view}"]`);
+    if (nav) nav.classList.add('active');
+  }
+  document.getElementById('view-content').scrollIntoView({behavior:'smooth'});
+  render();
+}
+
+function handleMainInput() {
+  const input = document.getElementById('mainInput')?.value?.trim();
+  if (!input || isProcessing || !currentUser) return;
+
+  isProcessing = true;
+  // Auto-route
+  let matchId = 'meeting-summary';
+  if (/邮件|email/i.test(input)) matchId = 'email-agent';
+  else if (/数据|分析|报表|统计|excel|csv|图表/i.test(input)) matchId = 'data-analysis';
+  else if (/会议|纪要|meeting|记录/i.test(input)) matchId = 'meeting-summary';
+  else if (/日程|安排|预约|日历|提醒/i.test(input)) matchId = 'schedule-manager';
+  else if (/审批|请假|报销|工单/i.test(input)) matchId = 'approval-flow';
+  else if (/搜索|查|检索|知识|文档|找|资料/i.test(input)) matchId = 'knowledge-search';
+  else if (/合同|审查|法律|条款/i.test(input)) matchId = 'approval-flow';
+  else if (/周报|报告|word|ppt|文档/i.test(input)) matchId = 'docx';
+  else if (/PPT|演示|幻灯片/i.test(input)) matchId = 'pptx';
+
+  // Simulate processing
+  setTimeout(() => {
+    const title = input.slice(0, 40);
+    const assistant = ASSISTANTS_DEF.find(a=>a.id===matchId);
+    recordUsage(matchId, title, Math.floor(Math.random() * 20) + 5);
+    // Save to history
+    const content = generateSample(matchId);
+    saveToHistory(matchId, title, content);
+    // Render first (updates counters), THEN show panel
+    render();
+    showResultPanel(title, matchId);
+    document.getElementById('mainInput').value = '';
+    showToast(`✅ 已自动匹配「${assistant?.name}」为你处理`);
+    isProcessing = false;
+  }, 800);
+}
+
+function useTemplate(actionId, title) {
+  if (!confirm('确定执行「' + title + '」吗？\n\nAI 将自动生成结果，你可以预览、复制或导出。')) return;
+  recordUsage(actionId, title, Math.floor(Math.random() * 20) + 5);
+  const sampleContent = generateSample(actionId);
+  const assistant = ASSISTANTS_DEF.find(a=>a.id===actionId) || ASSISTANTS_DEF[0];
+  // Save to history
+  saveToHistory(actionId, title, sampleContent);
+
+  const existing = document.getElementById('resultPanel');
+  if (existing) existing.remove();
+
+  const panel = document.createElement('div');
+  panel.id = 'resultPanel';
+  panel.className = 'animate-in card p-5 space-y-4';
+  panel.style.border = '2px solid #6366f1';
+  panel.style.boxShadow = '0 0 0 8px rgba(99,102,241,0.06)';
+  panel.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">${assistant.icon}</span>
+        <span class="font-semibold text-sm">${assistant.name}</span>
+        <span class="chip chip-green">✅ 处理完成</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn-ghost flex items-center gap-1" onclick="copyResult()">${iconSvg('copy')} 复制</button>
+        <button class="btn-ghost flex items-center gap-1" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost flex items-center gap-1" onclick="refineResult()">${iconSvg('refresh')} 换个语气</button>
+        <button class="btn-ghost" onclick="document.getElementById('resultPanel').remove();render();">${iconSvg('close')}</button>
+      </div>
+    </div>
+    <div class="result-panel bg-bg rounded-xl p-5 border border-border"><pre>${sampleContent}</pre></div>
+    <div class="flex items-center gap-3 text-xs text-muted"><span>🕐 本次省时约 <b class="text-green-600">15 分钟</b></span><span>·</span><span>✅ AI 生成内容，请审核后使用</span><span>·</span><button class="text-primary hover:underline" onclick="refineResult()">不满意？点此优化</button></div>
+  `;
+
+  // Render first (updates counters), THEN insert panel
+  render();
+
+  const vc = document.getElementById('view-content');
+  vc.insertBefore(panel, vc.firstChild);
+
+  // Scroll result panel into view
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+  showToast(`✅ 「${title}」已生成`);
+}
+
+function runWorkflow() {
+  const input = document.getElementById('wfInput')?.value?.trim();
+  if (!input) return;
+  const steps = [];
+  if (/会议|纪要/i.test(input)) steps.push({n:'会议纪要处理',s:'meeting-summary',c:85});
+  if (/文档|word|报告/i.test(input)) steps.push({n:'文档报告生成',s:'docx',c:85});
+  if (/邮件|发送|通知/i.test(input)) steps.push({n:'邮件智能发送',s:'email-agent',c:85});
+  if (/数据|分析|excel|csv/i.test(input)) steps.push({n:'数据统计分析',s:'data-analysis',c:90});
+  if (/ppt|演示/i.test(input)) steps.push({n:'PPT生成',s:'pptx',c:80});
+  if (steps.length===0) steps.push({n:'智能任务处理',s:'meeting-summary',c:70},{n:'结果生成',s:'docx',c:70});
+
+  // Record usage for each step's assistant
+  steps.forEach(s=>recordUsage(s.s, input.slice(0,40), 5));
+
+  document.getElementById('wfResult').innerHTML = `
+    <div class="card p-5 animate-in space-y-4">
+      <div class="flex items-center gap-2"><span class="text-lg">⚡</span><span class="font-semibold">自动化工作流执行中...</span></div>
+      ${steps.map((s,i)=>`<div class="flex items-center gap-3"><div class="w-7 h-7 rounded-full bg-primary-light text-primary flex items-center justify-center text-xs font-bold shrink-0">${i+1}</div><div class="flex-1"><span class="text-sm">${s.n}</span></div>${i>0?`<span class="text-xs text-muted">← 依赖步骤${i}</span>`:`<span class="chip chip-green text-xs">入口</span>`}</div>`).join('')}
+      <div class="bg-bg rounded-lg p-3 font-mono text-xs text-muted">graph TD<br>${steps.map((s,i)=>`  ${String.fromCharCode(65+i)}["${s.n}"]`).join('<br>')}<br>${steps.slice(1).map((s,i)=>`  ${String.fromCharCode(65+i)} --> ${String.fromCharCode(65+i+1)}`).join('<br>')}</div>
+      <div class="grid grid-cols-3 gap-3">
+        <div class="p-3 rounded-lg bg-bg text-center"><div class="font-bold text-primary">${steps.length}</div><div class="text-xs text-muted">执行步骤</div></div>
+        <div class="p-3 rounded-lg bg-bg text-center"><div class="font-bold text-green-600">${Math.round(steps.reduce((a,s)=>a+s.c,0)/steps.length)}%</div><div class="text-xs text-muted">置信度</div></div>
+        <div class="p-3 rounded-lg bg-bg text-center"><div class="font-bold text-blue-600">~${steps.length*8}min</div><div class="text-xs text-muted">预计省时</div></div>
+      </div></div>`;
+  render();
+}
+
+function copyResult() {
+  const pre = document.querySelector('.result-panel pre');
+  if (pre) { navigator.clipboard.writeText(pre.textContent).then(()=>showToast('✅ 已复制到剪贴板')); }
+}
+function exportResult() { showToast('📥 已导出为 Word 文档（模拟）'); }
+function refineResult() {
+  const pre = document.querySelector('.result-panel pre');
+  if (pre) {
+    const tones = ['正式', '轻松', '简洁', '详细'];
+    const tone = tones[Math.floor(Math.random()*tones.length)];
+    pre.textContent = `【已切换为「${tone}」风格】\n\n` + pre.textContent.replace(/^【.*?】\n\n/, '');
+    showToast(`✨ 已切换为「${tone}」风格`);
+  }
+}
+function filterAssistants(val) {
+  document.querySelectorAll('#assistantGrid [data-id]').forEach(card=>{
+    const a = ASSISTANTS_DEF.find(a=>a.id===card.dataset.id);
+    const q = val.toLowerCase();
+    card.style.display = (!q || (a&&(a.name.includes(q)||a.desc.includes(q)||a.cat.includes(q)))) ? '' : 'none';
+  });
+}
+
+function getTimeAgo(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff/60000) + '分钟前';
+  if (diff < 86400000) return Math.floor(diff/3600000) + '小时前';
+  return Math.floor(diff/86400000) + '天前';
+}
+
+// ===== HISTORY =====
+function autoName(assistantId, userTitle) {
+  const a = ASSISTANTS_DEF.find(x=>x.id===assistantId);
+  const prefix = a ? a.name : 'AI助手';
+  const shortTitle = userTitle.length > 25 ? userTitle.slice(0, 25) + '...' : userTitle;
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  return prefix + ' - ' + shortTitle + ' (' + time + ')';
+}
+
+function saveToHistory(assistantId, userTitle, content) {
+  try {
+    if (!userData || !currentUser) return;
+    const a = ASSISTANTS_DEF.find(x=>x.id===assistantId);
+    userData.history.unshift({
+      id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+      title: autoName(assistantId, userTitle),
+      assistantId,
+      icon: a ? a.icon : '📦',
+      content: content,
+      createdAt: Date.now(),
+    });
+    if (userData.history.length > 100) userData.history.length = 100;
+    saveUserData(currentUser.username, userData);
+    // Update sidebar counter
+    const histEl = document.getElementById('counter-history');
+    if (histEl) histEl.textContent = userData.history.length;
+  } catch(e) { console.warn('saveToHistory failed:', e); }
+}
+
+function clearAllHistory() {
+  if (!userData || !confirm('确认清空全部历史记录？此操作不可恢复。')) return;
+  userData.history = [];
+  saveUserData(currentUser.username, userData);
+  document.getElementById('counter-history').textContent = '0';
+  render();
+  showToast('🗑️ 历史记录已清空');
+}
+
+function deleteHistory(id) {
+  if (!userData) return;
+  userData.history = userData.history.filter(h=>h.id !== id);
+  saveUserData(currentUser.username, userData);
+  document.getElementById('counter-history').textContent = userData.history.length;
+  render();
+  showToast('🗑️ 已删除');
+}
+
+function viewHistory(id) {
+  const item = userData.history.find(h=>h.id===id);
+  if (!item) return;
+
+  const existing = document.getElementById('resultPanel');
+  if (existing) existing.remove();
+
+  const panel = document.createElement('div');
+  panel.id = 'resultPanel';
+  panel.className = 'animate-in card p-5 space-y-4';
+  panel.style.border = '2px solid #6366f1';
+  panel.style.boxShadow = '0 0 0 8px rgba(99,102,241,0.06)';
+  panel.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">${item.icon}</span>
+        <span class="font-semibold text-sm">${item.title}</span>
+        <span class="text-xs text-muted">${getTimeAgo(item.createdAt)}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn-ghost flex items-center gap-1" onclick="copyResult()">${iconSvg('copy')} 复制</button>
+        <button class="btn-ghost flex items-center gap-1" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost" onclick="document.getElementById('resultPanel').remove();render();">${iconSvg('close')}</button>
+      </div>
+    </div>
+    <div class="result-panel bg-bg rounded-xl p-5 border border-border"><pre>${item.content}</pre></div>
+    <div class="text-xs text-muted">📅 创建于 ${new Date(item.createdAt).toLocaleString('zh-CN')}</div>
+  `;
+  const vc = document.getElementById('view-content');
+  vc.insertBefore(panel, vc.firstChild);
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function renderHistory() {
+  const history = userData?.history || [];
+  return `
+  <div class="flex items-center justify-between">
+    <div><h1 class="text-xl font-bold text-foreground">📋 历史记录</h1><p class="text-sm text-muted mt-1">所有生成结果自动保存于此，点击可查看详情</p></div>
+    ${history.length > 0 ? `<button class="btn-ghost text-xs" onclick="clearAllHistory()">🗑️ 清空全部</button>` : ''}
+  </div>
+  ${history.length === 0 ? `
+    <div class="card p-12 text-center text-muted space-y-2">
+      <div class="text-4xl">📋</div>
+      <p class="text-sm">暂无历史记录</p>
+      <p class="text-xs">使用首页输入框或快捷指令后，结果会自动保存在这里</p>
+    </div>` : `
+    <div class="space-y-2">
+      ${history.map(h=>`
+        <div class="card card-clickable p-4 flex items-center gap-4 group">
+          <span class="text-xl shrink-0">${h.icon}</span>
+          <div class="flex-1 min-w-0 cursor-pointer" onclick="viewHistory('${h.id}')">
+            <div class="text-sm font-medium text-foreground truncate">${h.title}</div>
+            <div class="text-xs text-muted mt-0.5 flex items-center gap-2">
+              <span>${getTimeAgo(h.createdAt)}</span>
+              <span>·</span>
+              <span>${h.content.slice(0,60).replace(/\\n/g,' ')}...</span>
+            </div>
+          </div>
+          <button class="opacity-0 group-hover:opacity-100 text-muted hover:text-red-500 transition p-1" onclick="event.stopPropagation();deleteHistory('${h.id}')" title="删除">
+            ${iconSvg('close')}
+          </button>
+        </div>
+      `).join('')}
+    </div>`}
+  `;
+}
+
+function toggleStats() {
+  const detail = document.getElementById('statsDetail');
+  const label = document.getElementById('statsToggleLabel');
+  if (detail.classList.contains('hidden')) {
+    detail.classList.remove('hidden');
+    label.textContent = '收起统计';
+    // Update values
+    document.getElementById('stats-uses').textContent = totalUses();
+    document.getElementById('stats-saved').textContent = fmtHours(totalSavedMinutes());
+  } else {
+    detail.classList.add('hidden');
+    label.textContent = '展开统计';
+  }
+}
+
+function toggleFloatSidebar() {
+  const s = document.getElementById('sidebar');
+  const m = document.getElementById('main');
+  if (s.style.display === 'none') {
+    s.style.display = 'flex'; m.style.marginLeft = 'var(--sidebar-w)'; showToast('📌 侧边栏已展开');
+  } else {
+    s.style.display = 'none'; m.style.marginLeft = '0'; showToast('📌 侧边栏已收起，点击 ✨ 重新打开');
+  }
+}
+function closeMobileSidebar() {
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.add('hidden');
+  }
+}
+
+function showToast(msg) {
+  const old = document.getElementById('toast'); if (old) old.remove();
+  const t = document.createElement('div');
+  t.id = 'toast'; t.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-sm px-5 py-2.5 rounded-xl shadow-lg z-[999] animate-in';
+  t.textContent = msg; document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(()=>t.remove(),300); }, 2000);
+}
+
+// ============================================================================
+// INIT
+// ============================================================================
+// Auto-create demo account if no accounts exist, auto-fill remembered user
+(function init() {
+  const creds = getStoredCredentials();
+  if (Object.keys(creds).length === 0) {
+    creds['demo'] = { username: 'demo', password: 'demo123', registeredAt: Date.now() };
+    saveStoredCredentials(creds);
+  }
+  // Auto-fill remembered username
+  const remembered = localStorage.getItem('skilldesk_remembered');
+  if (remembered && creds[remembered.toLowerCase()]) {
+    document.getElementById('loginUser').value = remembered;
+    document.getElementById('rememberMe').checked = true;
+  }
+})();
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); document.getElementById('mainInput')?.focus(); }
+  if (e.key === 'Escape') { const p = document.getElementById('resultPanel'); if (p) p.remove(); }
+});
+;
+</script>
+</body>
+</html>

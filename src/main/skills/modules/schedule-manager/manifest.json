@@ -1,0 +1,28 @@
+{
+  "id": "schedule-manager",
+  "name": "智能日程管理",
+  "version": "1.0.0",
+  "description": "智能管理日程、会议预约、时间冲突检测、自动提醒。与飞书/钉钉/Outlook日历同步。",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "scheduling",
+  "state": "validated",
+  "triggers": ["安排会议", "查看日程", "预约时间", "日程管理", "schedule", "日历", "提醒我"],
+  "keywords": ["schedule", "calendar", "meeting", "appointment", "日程", "日历", "会议", "预约", "提醒", "时间"],
+  "dependencies": [],
+  "tools": [
+    { "name": "check_availability", "description": "检查时间段是否空闲", "parameters": { "type": "object", "properties": { "startTime": { "type": "string" }, "endTime": { "type": "string" }, "participants": { "type": "array", "items": { "type": "string" } } }, "required": ["startTime", "endTime"] } },
+    { "name": "create_event", "description": "创建日程事件", "parameters": { "type": "object", "properties": { "title": { "type": "string" }, "startTime": { "type": "string" }, "endTime": { "type": "string" }, "participants": { "type": "array" }, "location": { "type": "string" }, "description": { "type": "string" } }, "required": ["title", "startTime", "endTime"] }, "requiresApproval": true },
+    { "name": "list_events", "description": "列出指定时间范围的日程", "parameters": { "type": "object", "properties": { "startDate": { "type": "string" }, "endDate": { "type": "string" } }, "required": ["startDate", "endDate"] } },
+    { "name": "detect_conflicts", "description": "检测时间冲突", "parameters": { "type": "object", "properties": { "proposedStart": { "type": "string" }, "proposedEnd": { "type": "string" } }, "required": ["proposedStart", "proposedEnd"] } },
+    { "name": "set_reminder", "description": "设置提醒", "parameters": { "type": "object", "properties": { "eventId": { "type": "string" }, "minutesBefore": { "type": "number" }, "channel": { "type": "string", "enum": ["notification", "email", "im"] } }, "required": ["eventId", "minutesBefore"] } }
+  ],
+  "inputSchema": { "type": "object", "properties": { "action": { "type": "string", "enum": ["check", "create", "list", "reschedule"] }, "date": { "type": "string" }, "time": { "type": "string" }, "title": { "type": "string" } } },
+  "outputSchema": { "type": "object", "properties": { "events": { "type": "array" }, "conflicts": { "type": "array" }, "suggestion": { "type": "string" } } },
+  "executionMode": "conditional",
+  "estimatedTokens": 2000,
+  "examples": [{ "input": "帮我安排明天下午2点的项目评审会，邀请张三和李四", "output": "✅ 已创建：项目评审会\n📅 2026.07.28 14:00-15:00\n👥 张三、李四\n⚡ 无时间冲突" }],
+  "tags": ["office", "scheduling", "calendar", "productivity"],
+  "isBuiltIn": false, "isOfficial": false, "enabled": true,
+  "createdAt": 1753641600000, "updatedAt": 1753641600000
+}
