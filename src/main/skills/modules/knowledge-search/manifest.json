@@ -1,0 +1,27 @@
+{
+  "id": "knowledge-search",
+  "name": "企业知识库检索",
+  "version": "1.0.0",
+  "description": "智能检索企业知识库：语义搜索、文档QA、多源聚合（飞书文档/Notion/本地文件/邮件），支持RAG增强回答。",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "knowledge",
+  "state": "validated",
+  "triggers": ["搜索知识", "查资料", "检索文档", "knowledge search", "知识库", "找一下"],
+  "keywords": ["knowledge", "search", "rag", "知识库", "检索", "语义搜索", "embedding", "向量", "文档"],
+  "dependencies": [],
+  "tools": [
+    { "name": "semantic_search", "description": "语义向量搜索", "parameters": { "type": "object", "properties": { "query": { "type": "string" }, "topK": { "type": "number", "default": 5 }, "sources": { "type": "array", "items": { "type": "string", "enum": ["feishu", "notion", "local", "email", "all"] } } }, "required": ["query"] } },
+    { "name": "document_qa", "description": "基于文档的问答", "parameters": { "type": "object", "properties": { "question": { "type": "string" }, "documentIds": { "type": "array", "items": { "type": "string" } } }, "required": ["question"] } },
+    { "name": "index_document", "description": "索引文档到知识库", "parameters": { "type": "object", "properties": { "filePath": { "type": "string" }, "title": { "type": "string" }, "tags": { "type": "array", "items": { "type": "string" } } }, "required": ["filePath"] } },
+    { "name": "aggregate_results", "description": "聚合多源检索结果并去重排序", "parameters": { "type": "object", "properties": { "results": { "type": "array" }, "dedupThreshold": { "type": "number", "default": 0.9 } } } }
+  ],
+  "inputSchema": { "type": "object", "properties": { "query": { "type": "string" }, "sources": { "type": "array" }, "format": { "type": "string", "enum": ["summary", "detailed", "citations"] } } },
+  "outputSchema": { "type": "object", "properties": { "answer": { "type": "string" }, "sources": { "type": "array" }, "confidence": { "type": "number" } } },
+  "executionMode": "parallel",
+  "estimatedTokens": 4000,
+  "examples": [{ "input": "查一下公司最新的差旅报销政策", "output": "📚 找到 3 份相关文档：\n1. 《差旅管理制度v3.2》- 匹配度 94%\n2. 《费用报销流程指南》- 匹配度 87%\n3. 《2026年差旅标准调整通知》- 匹配度 82%\n\n📝 总结：国内差旅住宿标准..." }],
+  "tags": ["office", "knowledge", "rag", "search", "enterprise"],
+  "isBuiltIn": false, "isOfficial": false, "enabled": true,
+  "createdAt": 1753641600000, "updatedAt": 1753641600000
+}

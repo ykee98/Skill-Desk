@@ -1,0 +1,127 @@
+{
+  "id": "data-analysis",
+  "name": "智能数据分析",
+  "version": "1.0.0",
+  "description": "智能数据分析与可视化：读取 Excel/CSV 数据，执行统计分析，生成图表和洞察报告。支持自然语言交互式分析。",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "data",
+  "state": "validated",
+  "triggers": [
+    "数据分析",
+    "分析数据",
+    "数据统计",
+    "画个图表",
+    "生成报表",
+    "数据分析报告",
+    "excel分析",
+    "表格分析",
+    "data analysis",
+    "数据可视化"
+  ],
+  "keywords": [
+    "data", "analysis", "数据分析", "统计", "chart", "图表",
+    "excel", "csv", "pivot", "透视表", "correlation", "相关性",
+    "trend", "趋势", "report", "报表", "dashboard", "仪表盘"
+  ],
+  "dependencies": [],
+  "tools": [
+    {
+      "name": "load_data",
+      "description": "加载数据文件（Excel/CSV/JSON）",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "filePath": { "type": "string" },
+          "sheetName": { "type": "string" },
+          "encoding": { "type": "string" }
+        },
+        "required": ["filePath"]
+      }
+    },
+    {
+      "name": "describe_data",
+      "description": "数据概览：行列数、字段类型、缺失值、基本统计量",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "columns": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    {
+      "name": "run_analysis",
+      "description": "执行统计分析",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["summary", "correlation", "regression", "groupby", "pivot", "time-series", "distribution"] },
+          "columns": { "type": "array", "items": { "type": "string" } },
+          "groupBy": { "type": "string" },
+          "metric": { "type": "string", "enum": ["sum", "avg", "count", "max", "min"] }
+        },
+        "required": ["type"]
+      }
+    },
+    {
+      "name": "generate_chart",
+      "description": "生成数据可视化图表",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "chartType": { "type": "string", "enum": ["bar", "line", "pie", "scatter", "heatmap", "area", "table"] },
+          "xColumn": { "type": "string" },
+          "yColumn": { "type": "string" },
+          "title": { "type": "string" },
+          "colorScheme": { "type": "string" }
+        },
+        "required": ["chartType"]
+      }
+    },
+    {
+      "name": "export_report",
+      "description": "导出分析报告",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "format": { "type": "string", "enum": ["markdown", "pptx", "pdf", "html"] },
+          "includeCharts": { "type": "boolean", "default": true },
+          "includeRawData": { "type": "boolean", "default": false }
+        },
+        "required": ["format"]
+      }
+    }
+  ],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "filePath": { "type": "string", "description": "数据文件路径" },
+      "query": { "type": "string", "description": "自然语言分析需求" },
+      "outputFormat": { "type": "string", "enum": ["markdown", "pptx", "html"] }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "summary": { "type": "object" },
+      "findings": { "type": "array", "items": { "type": "string" } },
+      "charts": { "type": "array", "items": { "type": "string" } },
+      "recommendations": { "type": "array", "items": { "type": "string" } }
+    }
+  },
+  "executionMode": "sequential",
+  "estimatedTokens": 5000,
+  "examples": [
+    {
+      "input": "帮我分析这份销售数据 sales_2026Q2.xlsx，按区域汇总销售额，找出增长最快的产品线，生成一份 PPT 报告",
+      "output": "📊 数据已加载：sales_2026Q2.xlsx (12,450 行 × 15 列)\n📈 关键发现：\n  1. 华东区销售额增长 23.5%，领跑全国\n  2. 产品线 B 季度增速最快 (+34.2%)\n  3. 6月出现异常峰值，初步判断为促销活动驱动\n📊 已生成 4 张图表\n📄 PPT 报告已生成：'2026Q2销售分析报告.pptx'",
+      "steps": ["加载数据", "数据概览", "按区域汇总", "趋势分析", "异常检测", "生成图表", "导出PPT报告"]
+    }
+  ],
+  "tags": ["office", "data", "analysis", "visualization", "reporting"],
+  "isBuiltIn": false,
+  "isOfficial": false,
+  "enabled": true,
+  "createdAt": 1753641600000,
+  "updatedAt": 1753641600000
+}

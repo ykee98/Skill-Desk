@@ -1,0 +1,45 @@
+name: SkillDesk CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/main/skills/**'
+      - 'src/main/ipcHandlers/skills/skilldeskHandlers.ts'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/main/skills/**'
+      - 'src/main/ipcHandlers/skills/skilldeskHandlers.ts'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      matrix:
+        node-version: ['24']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run SkillDesk unit tests
+        run: npx vitest run src/main/skills/skilldesk.test.ts --reporter=verbose
+
+      - name: Run SkillDesk demo (smoke test)
+        run: npx tsx src/main/skills/demo.ts
+
+      - name: Run SkillLoader demo (smoke test)
+        run: npx tsx src/main/skills/loader-demo.ts
