@@ -217,35 +217,47 @@ function isPresetScene(id) { return !!SCENE_NAMES[id]; }
 
 function showCategoryManager() {
   var all = getAllScenes();
-  var rows = '';
+  var presetHtml = '', customHtml = '';
   var ids = Object.keys(all);
   for (var i = 0; i < ids.length; i++) {
     var id = ids[i], label = all[id], isPreset = isPresetScene(id);
-    rows += '<div class="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface">';
-    rows += '<span class="text-lg">' + (isPreset ? '🔒' : '✏️') + '</span>';
-    rows += '<span class="flex-1 text-sm font-medium">' + label + '</span>';
-    if (!isPreset) {
-      rows += '<button class="btn-ghost text-xs" onclick="renameCategory(\'' + id + '\')">改名</button>';
-      rows += '<button class="btn-ghost text-xs text-red-500" onclick="deleteCategory(\'' + id + '\')">删除</button>';
+    var cnt = ASSISTANTS_DEF.filter(function(a){return a.scene===id;}).length;
+    var card = '<div class="flex items-center gap-3 p-3 rounded-xl border border-border bg-surface">';
+    card += '<div class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-lg shrink-0">' + label.charAt(0) + '</div>';
+    card += '<div class="flex-1 min-w-0"><div class="text-sm font-medium">' + label + '</div>';
+    card += '<div class="text-xs text-muted">' + cnt + ' 个助手</div></div>';
+    if (isPreset) {
+      card += '<span class="text-xs text-muted px-2 py-1 rounded-full bg-gray-100 shrink-0">系统预置</span>';
     } else {
-      rows += '<span class="text-xs text-muted">预置分类</span>';
+      card += '<button class="btn-ghost text-xs shrink-0" data-act="renCat" data-id="' + id + '">改名</button>';
+      card += '<button class="btn-ghost text-xs text-red-500 shrink-0" data-act="delCat" data-id="' + id + '">删除</button>';
     }
-    rows += '</div>';
+    card += '</div>';
+    if (isPreset) presetHtml += card; else customHtml += card;
   }
-  var html = '<div id="catOverlay" class="fixed inset-0 bg-black/40 z-[200] flex items-center justify-center p-4" onclick="if(event.target===this)closeCatManager()">'
-    + '<div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4 animate-in">'
-    + '<div class="flex items-center justify-between"><h2 class="text-lg font-bold">📂 分类管理</h2><button class="text-muted hover:text-foreground" onclick="closeCatManager()">✕</button></div>'
-    + '<p class="text-sm text-muted">预置分类不可修改。你可以新增自定义分类来组织助手。</p>'
-    + '<div class="space-y-2 max-h-80 overflow-y-auto">' + rows + '</div>'
-    + '<div class="flex gap-2 pt-2 border-t border-border">'
-    + '<input id="newCatName" class="input-field flex-1" placeholder="新分类名称...">'
-    + '<input id="newCatIcon" class="input-field w-16" placeholder="📂" maxlength="2">'
-    + '<button class="btn-primary" onclick="addCategory()">+ 新增</button>'
-    + '</div></div></div>';
+  var html = '<div id="catOverlay" class="fixed inset-0 bg-black/40 z-[200] flex items-center justify-center p-4" onclick="if(event.target===this)closeCatManager()">';
+  html += '<div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4 animate-in" style="max-height:90vh;overflow-y:auto">';
+  html += '<div class="flex items-center justify-between"><h2 class="text-lg font-bold">📂 分类管理</h2><button class="text-muted hover:text-foreground" onclick="closeCatManager()">✕</button></div>';
+  html += '<p class="text-sm text-muted">系统预置分类不可修改。你可以新增自定义分类来组织助手。</p>';
+  html += '<div class="space-y-1"><h3 class="text-xs font-medium text-muted uppercase tracking-wider">系统预置</h3><div class="space-y-2" onclick="handleCatAct(event)">' + presetHtml + '</div></div>';
+  if (customHtml) { html += '<div class="space-y-1"><h3 class="text-xs font-medium text-muted uppercase tracking-wider">自定义分类</h3><div class="space-y-2" onclick="handleCatAct(event)">' + customHtml + '</div></div>'; }
+  html += '<div class="border-t border-border pt-4"><div class="flex gap-2">';
+  html += '<input id="newCatName" class="input-field flex-1" placeholder="新分类名称">';
+  html += '<input id="newCatIcon" class="input-field" style="width:56px" placeholder="📂" maxlength="2" value="📂">';
+  html += '<button class="btn-primary shrink-0" onclick="addCategory()">+ 新增</button>';
+  html += '</div></div></div></div>';
   var div = document.createElement('div');
   div.innerHTML = html;
   document.body.appendChild(div.firstChild);
 }
+function handleCatAct(e) {
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  var act = btn.getAttribute('data-act'), id = btn.getAttribute('data-id');
+  if (act === 'renCat') renameCategory(id);
+  if (act === 'delCat') deleteCategory(id);
+}
+
 
 function closeCatManager() { var el = document.getElementById('catOverlay'); if (el) el.remove(); }
 
@@ -318,6 +330,7 @@ function createFreshUserData() {
     history: [],
     conversations: [],
     customCategories: [],
+    customTemplates: [],
     todayCount: 0,
     todayDate: new Date().toDateString(),
     createdAt: Date.now(),
@@ -336,6 +349,7 @@ function loadUserData(username) {
       if (!data.stats) data.stats = {};
       if (!data.activities) data.activities = [];
       if (!data.customCategories) data.customCategories = [];
+      if (!data.customTemplates) data.customTemplates = [];
       if (typeof data.todayCount !== 'number') data.todayCount = 0;
       // Reset today counter if it's a new day
       if (data.todayDate !== new Date().toDateString()) {
@@ -935,8 +949,8 @@ function renderHome() {
   }
 
   // Office templates
-  html += '<details class="mt-4" open><summary class="text-base font-semibold text-foreground cursor-pointer mb-3">⚡ 高频办公模板</summary><div class="grid grid-cols-3 gap-3">';
-  for (const t of TEMPLATES_DEF) {
+  html += '<details class="mt-4" open><summary class="text-base font-semibold text-foreground cursor-pointer mb-3">⚡ 高频办公模板 <button class="btn-ghost text-xs ml-2" onclick="event.preventDefault();showTemplateManager()">⚙️</button></summary><div class="grid grid-cols-3 gap-3">';
+  for (const t of getAllTemplates()) {
     html += '<div class="card card-clickable template-card" onclick="useTemplate(\'' + t.action + '\',\'' + t.title + '\')"><div class="template-icon" style="background:' + t.color + '15">' + t.icon + '</div><div class="flex-1"><div class="font-medium text-sm">' + t.title + '</div><div class="text-xs text-muted mt-1 whitespace-pre-line">' + t.desc + '</div></div></div>';
   }
   html += '</div></details>';
@@ -1428,6 +1442,31 @@ function showToast(msg) {
   }
 })();
 
+function getAllTemplates(){var a=TEMPLATES_DEF.slice();if(userData&&userData.customTemplates){for(var i=0;i<userData.customTemplates.length;i++)a.push(userData.customTemplates[i])}return a}
+function showTemplateManager(){
+  var a=getAllTemplates(),r='',o='';
+  for(var i=0;i<a.length;i++){var t=a[i],isP=t.id.indexOf('ct-')!==0||isPresetTemplate(t.id);
+    r+='<div class="flex items-center gap-3 p-3 rounded-xl border border-border bg-surface">';
+    r+='<div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:'+(t.color||'#6366f1')+'15">'+t.icon+'</div>';
+    r+='<div class="flex-1 min-w-0"><div class="text-sm font-medium">'+t.title+'</div><div class="text-xs text-muted truncate">'+t.desc+'</div></div>';
+    if(isP){r+='<span class="text-xs text-muted shrink-0">系统预置</span>'}
+    else{r+='<button class="btn-ghost text-xs shrink-0" data-act="edTmpl" data-id="'+t.id+'">改名</button><button class="btn-ghost text-xs text-red-500 shrink-0" data-act="delTmpl" data-id="'+t.id+'">删除</button>'}
+    r+='</div>'}
+  for(var j=0;j<ASSISTANTS_DEF.length;j++)o+='<option value="'+ASSISTANTS_DEF[j].id+'">'+ASSISTANTS_DEF[j].icon+' '+ASSISTANTS_DEF[j].name+'</option>';
+  var h='<div id="tmplO" class="fixed inset-0 bg-black/40 z-[200] flex items-center justify-center p-4" onclick="if(event.target===this)closeTmplManager()">';
+  h+='<div class="bg-white rounded-2xl shadow-xl w-full max-w-xl p-6 space-y-4 animate-in" style="max-height:90vh;overflow-y:auto">';
+  h+='<div class="flex items-center justify-between"><h2 class="text-lg font-bold">⚡ 快捷指令管理</h2><button class="text-muted hover:text-foreground" onclick="closeTmplManager()">✕</button></div>';
+  h+='<div class="space-y-2 max-h-64 overflow-y-auto" onclick="handleTmplAct(event)">'+r+'</div>';
+  h+='<div class="border-t border-border pt-4"><div class="grid grid-cols-2 gap-3">';
+  h+='<input id="nTn" class="input-field" placeholder="指令名称"><select id="nTa" class="input-field"><option value="">选择关联助手</option>'+o+'</select>';
+  h+='<input id="nTd" class="input-field" placeholder="简短描述"><input id="nTi" class="input-field" placeholder="📝" maxlength="2" value="📝">';
+  h+='</div><button class="btn-primary w-full mt-3" onclick="addTemplate()">+ 新增</button></div></div></div>';
+  var d=document.createElement('div');d.innerHTML=h;document.body.appendChild(d.firstChild)}
+function handleTmplAct(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-act'),id=b.getAttribute('data-id');if(a==='edTmpl')editTemplate(id);if(a==='delTmpl')deleteTemplate(id)}
+function closeTmplManager(){var e=document.getElementById('tmplO');if(e)e.remove()}
+function addTemplate(){var n=document.getElementById('nTn').value.trim(),a=document.getElementById('nTa').value,d=document.getElementById('nTd').value.trim(),ic=document.getElementById('nTi').value.trim()||'📝';if(!n)return showToast('请输入名称');if(!a)return showToast('请选择助手');if(!userData)return;if(!userData.customTemplates)userData.customTemplates=[];userData.customTemplates.push({id:'ct-'+Date.now(),icon:ic,title:n,desc:d||n,action:a,color:'#6366f1'});saveUserData(currentUser.username,userData);closeTmplManager();showToast('指令已添加');render()}
+function editTemplate(id){if(!userData)return;var t=null;for(var i=0;i<userData.customTemplates.length;i++){if(userData.customTemplates[i].id===id){t=userData.customTemplates[i];break}}if(!t)return;var nn=prompt('修改名称：',t.title);if(nn&&nn.trim()){t.title=nn.trim();var nd=prompt('修改描述：',t.desc);if(nd)t.desc=nd;saveUserData(currentUser.username,userData);closeTmplManager();showToast('已更新');render()}}
+function deleteTemplate(id){if(!userData)return;if(!confirm('确定删除？'))return;userData.customTemplates=userData.customTemplates.filter(function(t){return t.id!==id});saveUserData(currentUser.username,userData);closeTmplManager();showToast('已删除');render()}
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); document.getElementById('mainInput')?.focus(); }
   if (e.key === 'Escape') { const p = document.getElementById('resultPanel'); if (p) p.remove(); }
