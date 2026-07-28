@@ -136,7 +136,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
     <div class="sidebar-item" data-nav="scene-approval" onclick="switchView('scene-approval', this)"><span>✅</span> 审批与流程</div>
     <div class="sidebar-item" data-nav="scene-knowledge" onclick="switchView('scene-knowledge', this)"><span>🔍</span> 知识检索</div>
 
-    <div class="px-3" id="customCatsSection" style="display:none">
+    <div class="px-3" id="customCatsSection">
       <div class="sidebar-item" onclick="showCategoryManager()">
         <span>⚙️</span> 管理分类
       </div>
@@ -949,11 +949,11 @@ function renderHome() {
   }
 
   // Office templates
-  html += '<details class="mt-4" open><summary class="text-base font-semibold text-foreground cursor-pointer mb-3">⚡ 高频办公模板 <button class="btn-ghost text-xs ml-2" onclick="event.preventDefault();showTemplateManager()">⚙️</button></summary><div class="grid grid-cols-3 gap-3">';
+  html += '<details class="mt-4" open><summary class="text-base font-semibold text-foreground cursor-pointer mb-3">⚡ 高频办公模板</summary><div class="grid grid-cols-3 gap-3">';
   for (const t of getAllTemplates()) {
     html += '<div class="card card-clickable template-card" onclick="useTemplate(\'' + t.action + '\',\'' + t.title + '\')"><div class="template-icon" style="background:' + t.color + '15">' + t.icon + '</div><div class="flex-1"><div class="font-medium text-sm">' + t.title + '</div><div class="text-xs text-muted mt-1 whitespace-pre-line">' + t.desc + '</div></div></div>';
   }
-  html += '</div></details>';
+  html += '</div></details><div class="flex justify-end mt-1"><button class="btn-ghost text-xs" onclick="showTemplateManager()">⚙️ 管理快捷指令</button></div>';
 
   // Recent activity
   html += '<div><h2 class="text-base font-semibold text-foreground mb-3 mt-4">🕐 最近使用</h2><div class="card divide-y divide-border">';
