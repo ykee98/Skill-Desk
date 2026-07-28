@@ -135,6 +135,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
     <div class="sidebar-item" data-nav="scene-schedule" onclick="switchView('scene-schedule', this)"><span>📅</span> 日程与协同</div>
     <div class="sidebar-item" data-nav="scene-approval" onclick="switchView('scene-approval', this)"><span>✅</span> 审批与流程</div>
     <div class="sidebar-item" data-nav="scene-knowledge" onclick="switchView('scene-knowledge', this)"><span>🔍</span> 知识检索</div>
+
+    <div class="px-3" id="customCatsSection" style="display:none">
+      <div class="sidebar-item" onclick="showCategoryManager()">
+        <span>⚙️</span> 管理分类
+      </div>
+      <div id="customCatsList"></div>
+    </div>
   </nav>
   <div class="px-4 py-3 border-t border-border text-xs space-y-1">
     <div class="flex items-center justify-between">
@@ -194,6 +201,111 @@ const SCENE_NAMES = {
   'scene-knowledge':'🔍 知识检索'
 };
 
+function getAllScenes() {
+  var scenes = {};
+  for (var k in SCENE_NAMES) { scenes[k] = SCENE_NAMES[k]; }
+  if (userData && userData.customCategories) {
+    for (var i = 0; i < userData.customCategories.length; i++) {
+      var c = userData.customCategories[i];
+      scenes[c.id] = c.icon + ' ' + c.name;
+    }
+  }
+  return scenes;
+}
+
+function isPresetScene(id) { return !!SCENE_NAMES[id]; }
+
+function showCategoryManager() {
+  var all = getAllScenes();
+  var rows = '';
+  var ids = Object.keys(all);
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i], label = all[id], isPreset = isPresetScene(id);
+    rows += '<div class="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface">';
+    rows += '<span class="text-lg">' + (isPreset ? '🔒' : '✏️') + '</span>';
+    rows += '<span class="flex-1 text-sm font-medium">' + label + '</span>';
+    if (!isPreset) {
+      rows += '<button class="btn-ghost text-xs" onclick="renameCategory(\'' + id + '\')">改名</button>';
+      rows += '<button class="btn-ghost text-xs text-red-500" onclick="deleteCategory(\'' + id + '\')">删除</button>';
+    } else {
+      rows += '<span class="text-xs text-muted">预置分类</span>';
+    }
+    rows += '</div>';
+  }
+  var html = '<div id="catOverlay" class="fixed inset-0 bg-black/40 z-[200] flex items-center justify-center p-4" onclick="if(event.target===this)closeCatManager()">'
+    + '<div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4 animate-in">'
+    + '<div class="flex items-center justify-between"><h2 class="text-lg font-bold">📂 分类管理</h2><button class="text-muted hover:text-foreground" onclick="closeCatManager()">✕</button></div>'
+    + '<p class="text-sm text-muted">预置分类不可修改。你可以新增自定义分类来组织助手。</p>'
+    + '<div class="space-y-2 max-h-80 overflow-y-auto">' + rows + '</div>'
+    + '<div class="flex gap-2 pt-2 border-t border-border">'
+    + '<input id="newCatName" class="input-field flex-1" placeholder="新分类名称...">'
+    + '<input id="newCatIcon" class="input-field w-16" placeholder="📂" maxlength="2">'
+    + '<button class="btn-primary" onclick="addCategory()">+ 新增</button>'
+    + '</div></div></div>';
+  var div = document.createElement('div');
+  div.innerHTML = html;
+  document.body.appendChild(div.firstChild);
+}
+
+function closeCatManager() { var el = document.getElementById('catOverlay'); if (el) el.remove(); }
+
+function addCategory() {
+  var name = document.getElementById('newCatName').value.trim();
+  var icon = document.getElementById('newCatIcon').value.trim() || '📂';
+  if (!name) { showToast('请输入分类名称'); return; }
+  if (!userData) return;
+  if (!userData.customCategories) userData.customCategories = [];
+  var id = 'custom-' + Date.now();
+  userData.customCategories.push({ id: id, name: name, icon: icon, createdAt: Date.now() });
+  saveUserData(currentUser.username, userData);
+  closeCatManager();
+  showToast('✅ 分类「' + name + '」已添加');
+  render();
+}
+
+function renameCategory(id) {
+  if (isPresetScene(id)) { showToast('预置分类不可改名'); return; }
+  if (!userData) return;
+  var cat = null;
+  for (var i = 0; i < userData.customCategories.length; i++) {
+    if (userData.customCategories[i].id === id) { cat = userData.customCategories[i]; break; }
+  }
+  if (!cat) return;
+  var newName = prompt('修改分类名称：', cat.name);
+  if (newName && newName.trim()) {
+    cat.name = newName.trim();
+    saveUserData(currentUser.username, userData);
+    showToast('✅ 已改名为「' + cat.name + '」');
+    render();
+  }
+}
+
+function deleteCategory(id) {
+  if (isPresetScene(id)) { showToast('预置分类不可删除'); return; }
+  if (!userData) return;
+  var cat = null;
+  for (var i = 0; i < userData.customCategories.length; i++) {
+    if (userData.customCategories[i].id === id) { cat = userData.customCategories[i]; break; }
+  }
+  if (!cat) return;
+  if (!confirm('确定删除分类「' + cat.name + '」？\n该分类下的助手不会删除。')) return;
+  userData.customCategories = userData.customCategories.filter(function(c) { return c.id !== id; });
+  saveUserData(currentUser.username, userData);
+  showToast('已删除「' + cat.name + '」');
+  render();
+}
+
+function renderCustomCategories() {
+  if (!userData || !userData.customCategories || userData.customCategories.length === 0) return '';
+  var html = '';
+  for (var i = 0; i < userData.customCategories.length; i++) {
+    var c = userData.customCategories[i];
+    html += '<div class="sidebar-item" data-nav="' + c.id + '" onclick="switchView(\'' + c.id + '\', this)"><span>' + c.icon + '</span> ' + c.name + '</div>';
+  }
+  return html;
+}
+
+
 // ============================================================================
 // USER DATA STORE
 // ============================================================================
@@ -204,12 +316,12 @@ function createFreshUserData() {
     stats: {},
     activities: [],
     history: [],
-    // Chat conversations: [{ id, title, messages: [{role,content,time}], createdAt }]
     conversations: [],
+    customCategories: [],
     todayCount: 0,
     todayDate: new Date().toDateString(),
     createdAt: Date.now(),
-  };
+  }
 }
 
 function loadUserData(username) {
@@ -223,6 +335,7 @@ function loadUserData(username) {
       if (!data.conversations) data.conversations = [];
       if (!data.stats) data.stats = {};
       if (!data.activities) data.activities = [];
+      if (!data.customCategories) data.customCategories = [];
       if (typeof data.todayCount !== 'number') data.todayCount = 0;
       // Reset today counter if it's a new day
       if (data.todayDate !== new Date().toDateString()) {
@@ -411,8 +524,10 @@ function render() {
   const panelHTML = existingPanel ? existingPanel.outerHTML : null;
 
   const views = { home: renderHome, assistants: renderAssistants, workflow: renderWorkflow, shortcuts: renderShortcuts, history: renderHistory };
-  const fn = views[currentView] || (currentView.startsWith('scene-') ? (()=>renderScene(currentView)) : renderHome);
+  var isCustomView = currentView && currentView.startsWith('custom-');
+  var fn = views[currentView] || ((currentView && (currentView.startsWith('scene-') || isCustomView)) ? (function(){ return renderScene(currentView); }) : renderHome);
   vc.innerHTML = '<div class="animate-in space-y-6">' + fn() + '</div>';
+  updateSidebarCats();
 
   // Restore result panel if it existed
   if (panelHTML) {
@@ -901,7 +1016,32 @@ function renderShortcuts() {
   </div>`;
 }
 
+
+function renderCustomScene(sceneId) {
+  var cat = null;
+  if (userData && userData.customCategories) {
+    for (var i = 0; i < userData.customCategories.length; i++) {
+      if (userData.customCategories[i].id === sceneId) { cat = userData.customCategories[i]; break; }
+    }
+  }
+  var label = cat ? (cat.icon + ' ' + cat.name) : sceneId;
+  var items = ASSISTANTS_DEF;
+  var cards = '';
+  for (var j = 0; j < items.length; j++) {
+    var a = items[j];
+    var s = getAsstStats(a.id);
+    cards += '<div class="card card-clickable p-4 flex gap-4" onclick="useTemplate(\'' + a.id + '\',\'' + a.desc.split('。')[0].replace(/'/g,"\\'") + '\')">';
+    cards += '<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:' + a.color + '15">' + a.icon + '</div>';
+    cards += '<div class="flex-1"><div class="font-medium text-sm">' + a.name + '</div>';
+    cards += '<div class="text-xs text-muted mt-1">' + a.desc + '</div>';
+    cards += '<div class="text-xs text-muted mt-2">' + (s.uses > 0 ? '🕐 省时 <b class="text-green-600">' + fmtHours(s.savedMinutes) + '</b> · 📊 <b>' + s.uses + '</b> 次' : '🆕 尚未使用') + '</div></div></div>';
+  }
+  return '<div><h1 class="text-xl font-bold text-foreground">' + label + '</h1><p class="text-sm text-muted mt-1">' + items.length + ' 个可用助手</p></div><div class="grid grid-cols-2 gap-3 mt-4">' + cards + '</div>';
+}
+
+// Update renderScene to delegate custom-* views
 function renderScene(sceneId) {
+  if (sceneId && sceneId.startsWith("custom-")) return renderCustomScene(sceneId);
   const label = SCENE_NAMES[sceneId] || sceneId;
   const items = ASSISTANTS_DEF.filter(a=>a.scene===sceneId);
   return `
@@ -1293,6 +1433,24 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { const p = document.getElementById('resultPanel'); if (p) p.remove(); }
 });
 ;
+
+function updateSidebarCats() {
+  var section = document.getElementById('customCatsSection');
+  var list = document.getElementById('customCatsList');
+  if (!section || !list) return;
+  if (userData && userData.customCategories && userData.customCategories.length > 0) {
+    section.style.display = 'block';
+    var html = '';
+    for (var i = 0; i < userData.customCategories.length; i++) {
+      var c = userData.customCategories[i];
+      html += '<div class="sidebar-item" data-nav="' + c.id + '" onclick="switchView(\'' + c.id + '\', this)"><span>' + c.icon + '</span> ' + c.name + '</div>';
+    }
+    list.innerHTML = html;
+  } else {
+    section.style.display = 'none';
+    list.innerHTML = '';
+  }
+}
 </script>
 </body>
 </html>
