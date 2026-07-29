@@ -15,7 +15,10 @@
  * - 支持条件分支和错误恢复
  */
 
+import { getCompressor } from './compressor';
+import { getPromptCache } from './cache';
 import type {
+  CompressResult,
   PipelineEdge,
   PipelineExecutionResult,
   PipelineNode,
@@ -34,12 +37,16 @@ export interface PipelineExecuteOptions {
   onNodeStart?: (node: PipelineNode) => void;
   onNodeComplete?: (node: PipelineNode) => void;
   onNodeError?: (node: PipelineNode, error: Error) => void;
+  /** 节点进入待审批状态时的回调 (用于前端弹窗) */
+  onNodePendingApproval?: (node: PipelineNode) => void;
   /** 最大并行节点数 */
   maxParallel?: number;
   /** 超时时间 (ms) */
   timeoutMs?: number;
   /** 是否在首个失败时终止 */
   abortOnFirstFailure?: boolean;
+  /** 用户全局画像 (透传给所有节点作为 System Prompt 上下文) */
+  userProfile?: Record<string, unknown>;
 }
 
 /** 节点执行器类型 */
@@ -58,6 +65,8 @@ export interface PipelineContext {
   executedCount: number;
   /** 开始时间 */
   startedAt: number;
+  /** 用户全局画像 (角色、语气偏好等，供 Skill 作为 System Prompt 使用) */
+  userProfile?: Record<string, unknown>;
 }
 
 // ============================================================================
@@ -211,30 +220,50 @@ export class PipelineExecutor {
 
   /**
    * 执行一个 SkillPipeline。
+   *
+   * 支持多次调用（与 resumeNode 配合）：
+   * - 首次调用：初始化上下文，从头执行
+   * - 后续调用：跳过已完成的节点，从 pending 节点继续
    */
   async execute(
     pipeline: SkillPipeline,
     executor: NodeExecutor,
     options: PipelineExecuteOptions = {},
   ): Promise<PipelineExecutionResult> {
-    this.context = {
-      outputs: new Map(),
-      variables: {},
-      executedCount: 0,
-      startedAt: Date.now(),
-    };
+    // 仅在首次调用时重置上下文（已完成的节点保留结果用于下游读取）
+    const isFirstRun = this.context.startedAt === 0;
+    if (isFirstRun) {
+      this.context = {
+        outputs: new Map(),
+        variables: {},
+        executedCount: 0,
+        startedAt: Date.now(),
+        userProfile: options.userProfile,
+      };
+    }
     this.aborted = false;
 
-    // 计算拓扑排序层级
+    // 重新加载已完成的节点输出到上下文（用于 resume 后的下游节点）
+    for (const node of pipeline.nodes) {
+      if (node.status === 'completed' && node.result !== undefined) {
+        this.context.outputs.set(node.id, node.result);
+      }
+    }
+
+    // 计算拓扑层级（仅包含 pending 状态的节点）
     const levels = this.topologicalLevels(pipeline);
 
     // 逐层执行
     for (const level of levels) {
       if (this.aborted) break;
 
+      // 只执行状态为 pending 的节点（跳过 completed/cancelled/pending_approval）
+      const activeNodes = level.filter(n => n.status === 'pending');
+      if (activeNodes.length === 0) continue;
+
       // 同一层级的节点可以并行执行
       const maxParallel = options.maxParallel || 5;
-      const batches = this.chunkArray(level, maxParallel);
+      const batches = this.chunkArray(activeNodes, maxParallel);
 
       for (const batch of batches) {
         const results = await Promise.allSettled(
@@ -254,11 +283,16 @@ export class PipelineExecutor {
 
         if (this.aborted) break;
       }
+
+      // 如果当前层级有节点进入 pending_approval，暂停继续向下执行
+      const hasPendingApproval = level.some(n => n.status === 'pending_approval');
+      if (hasPendingApproval) break;
     }
 
     const allNodes = pipeline.nodes;
-    const failedNodes = allNodes.filter(n => n.status === 'failed');
-    const success = failedNodes.length === 0;
+    const failedNodes = allNodes.filter(n => n.status === 'failed' || n.status === 'cancelled');
+    const pendingNodes = allNodes.filter(n => n.status === 'pending_approval');
+    const success = failedNodes.length === 0 && pendingNodes.length === 0;
 
     // 聚合输出
     let aggregatedOutput: unknown = undefined;
@@ -282,6 +316,12 @@ export class PipelineExecutor {
       }
     }
 
+    const pendingApprovals = pendingNodes.map(n => n.id);
+    const statusIcon = pendingApprovals.length > 0 ? '⏸️' : (success ? '✅' : '❌');
+    const statusText = pendingApprovals.length > 0
+      ? ` (${pendingApprovals.length} 个节点等待审批)`
+      : '';
+
     return {
       pipelineId: pipeline.id,
       success,
@@ -299,8 +339,78 @@ export class PipelineExecutor {
       totalDurationMs: Date.now() - this.context.startedAt,
       totalTokensConsumed,
       aggregatedOutput,
-      summary: `${success ? '✅' : '❌'} Pipeline "${pipeline.name}": ${completedNodes.length}/${allNodes.length} nodes completed, ${failedNodes.length} failed (${Date.now() - this.context.startedAt}ms)`,
+      summary: `${statusIcon} Pipeline "${pipeline.name}": ${completedNodes.length}/${allNodes.length} nodes completed, ${failedNodes.length} failed${statusText} (${Date.now() - this.context.startedAt}ms)`,
+      pendingApprovals,
     };
+  }
+
+  // ==========================================================================
+  // Human-in-the-Loop
+  // ==========================================================================
+
+  /**
+   * 恢复一个处于 pending_approval 状态的节点。
+   *
+   * @param pipeline  管道对象（与 execute 传入的相同引用）
+   * @param nodeId    节点 ID
+   * @param executor  节点执行器（与 execute 传入的相同）
+   * @param options   管道执行选项
+   * @param approved  是否批准
+   * @param modifiedPayload  审批时修改的输入数据（覆盖原始 input）
+   */
+  async resumeNode(
+    pipeline: SkillPipeline,
+    nodeId: string,
+    executor: NodeExecutor,
+    options: PipelineExecuteOptions,
+    approved: boolean,
+    modifiedPayload?: Record<string, unknown>,
+  ): Promise<PipelineExecutionResult> {
+    const node = pipeline.nodes.find(n => n.id === nodeId);
+    if (!node) {
+      throw new Error(`[HITL] Node not found: ${nodeId}`);
+    }
+    if (node.status !== 'pending_approval') {
+      throw new Error(`[HITL] Node "${nodeId}" is not awaiting approval (current: ${node.status})`);
+    }
+
+    if (approved) {
+      // 批准：注入修改数据，清除审批标志，恢复为 pending 状态
+      if (modifiedPayload) {
+        node.input = { ...node.input, ...modifiedPayload };
+        node.modifiedInput = modifiedPayload;
+      }
+      node.requireApproval = false;  // 已获批准，不再拦截
+      node.status = 'pending';
+      console.log(`[HITL] ${node.label}: ✅ 审批通过，继续执行`);
+    } else {
+      // 拒绝：取消该节点，递归取消所有下游依赖
+      node.status = 'cancelled';
+      node.error = 'Rejected by human reviewer';
+      this.cascadeCancelDownstream(pipeline, nodeId);
+      console.log(`[HITL] ${node.label}: ❌ 审批拒绝，已取消节点及下游`);
+    }
+
+    // 继续执行管道（跳过已完成节点和已取消节点）
+    return this.execute(pipeline, executor, options);
+  }
+
+  /**
+   * 递归取消指定节点的所有下游依赖节点。
+   */
+  private cascadeCancelDownstream(pipeline: SkillPipeline, fromNodeId: string): void {
+    const downstream = pipeline.edges
+      .filter(e => e.from === fromNodeId)
+      .map(e => e.to);
+
+    for (const toId of downstream) {
+      const target = pipeline.nodes.find(n => n.id === toId);
+      if (target && target.status === 'pending') {
+        target.status = 'skipped';
+        target.error = `Skipped: upstream node "${fromNodeId}" was cancelled`;
+        this.cascadeCancelDownstream(pipeline, toId);
+      }
+    }
   }
 
   // ==========================================================================
@@ -460,6 +570,37 @@ export class PipelineExecutor {
     executor: NodeExecutor,
     options: PipelineExecuteOptions,
   ): Promise<void> {
+    // --- Human-in-the-Loop Gateway ---
+    if (node.requireApproval) {
+      node.status = 'pending_approval';
+      options.onNodePendingApproval?.(node);
+      console.log(`[HITL] ${node.label}: 等待人工审批`);
+      return;
+    }
+    // ---------------------------------
+
+    // --- Prompt Cache Gateway ---
+    // 如果节点启用缓存，先查询缓存。命中则直接返回，跳过 executor 调用。
+    let cacheKey = '';
+    if (node.cacheable) {
+      const promptCache = getPromptCache();
+      cacheKey = promptCache.computeKey(node.skillId, node.input);
+      const cached = promptCache.get(cacheKey);
+
+      if (cached !== null) {
+        node.result = cached;
+        node.cachedResult = true;
+        node.status = 'completed';
+        node.completedAt = Date.now();
+        this.context.outputs.set(node.id, cached);
+        this.context.executedCount++;
+        console.log(`[PromptCache] ${node.label}: 🎯 缓存命中 (key=${cacheKey.slice(0, 12)}...)`);
+        options.onNodeComplete?.(node);
+        return;
+      }
+    }
+    // ------------------------------
+
     node.status = 'running';
     node.startedAt = Date.now();
     options.onNodeStart?.(node);
@@ -468,7 +609,21 @@ export class PipelineExecutor {
       node.result = await executor(node, this.context);
       node.status = 'completed';
       node.completedAt = Date.now();
-      this.context.outputs.set(node.id, node.result);
+
+      // --- Prompt Cache Store ---
+      if (node.cacheable && cacheKey) {
+        const promptCache = getPromptCache();
+        const ttl = node.cacheTTL ?? 300_000; // 默认 5 分钟
+        promptCache.set(cacheKey, node.result, ttl);
+        console.log(`[PromptCache] ${node.label}: 💾 写入缓存 (key=${cacheKey.slice(0, 12)}..., ttl=${ttl}ms)`);
+      }
+      // --------------------------
+
+      // --- Context Compressor Gateway ---
+      const downstreamOutput = this.compressIfEnabled(node);
+      this.context.outputs.set(node.id, downstreamOutput);
+      // ----------------------------------
+
       this.context.executedCount++;
       options.onNodeComplete?.(node);
     } catch (error) {
@@ -481,24 +636,39 @@ export class PipelineExecutor {
 
   /**
    * 计算拓扑排序层级 (同一层级的节点可以并行)。
+   *
+   * 仅包含 status === 'pending' 的节点。
+   * 已完成的节点视为"已满足的依赖"，其出边不计入下游入度。
    */
   private topologicalLevels(pipeline: SkillPipeline): PipelineNode[][] {
     const nodeMap = new Map(pipeline.nodes.map(n => [n.id, n]));
     const inDegree = new Map<string, number>();
     const adj = new Map<string, string[]>();
 
-    // 初始化
+    // 初始化（仅 pending 节点参与调度）
     for (const node of pipeline.nodes) {
       inDegree.set(node.id, 0);
       adj.set(node.id, []);
     }
 
     // 构建邻接表和入度
+    // 已完成/已取消节点的出边不计入依赖（下游节点可以自由调度）
     for (const edge of pipeline.edges) {
-      if (nodeMap.has(edge.from) && nodeMap.has(edge.to)) {
-        adj.get(edge.from)!.push(edge.to);
-        inDegree.set(edge.to, (inDegree.get(edge.to) || 0) + 1);
-      }
+      if (!nodeMap.has(edge.from) || !nodeMap.has(edge.to)) continue;
+
+      const fromNode = nodeMap.get(edge.from)!;
+      const toNode = nodeMap.get(edge.to)!;
+
+      // 跳过非活跃依赖（已完成/已取消的节点视为已满足）
+      if (fromNode.status === 'completed') continue;
+      if (fromNode.status === 'cancelled' || fromNode.status === 'skipped') continue;
+      // 跳过非活跃目标（已取消的下游节点不再参与调度）
+      if (toNode.status === 'cancelled' || toNode.status === 'skipped') continue;
+      // pending_approval 节点的出边仍计入（下游应等待审批结果）
+      if (toNode.status === 'completed') continue;
+
+      adj.get(edge.from)!.push(edge.to);
+      inDegree.set(edge.to, (inDegree.get(edge.to) || 0) + 1);
     }
 
     // BFS 分层
@@ -540,5 +710,35 @@ export class PipelineExecutor {
       chunks.push(arr.slice(i, i + size));
     }
     return chunks;
+  }
+
+  /**
+   * 对节点输出执行上下文压缩 (仅在节点启用 compress 时生效)。
+   *
+   * 原始完整输出保留在 node.result 中供调试或日志使用，
+   * 压缩后的精简版本写入 context.outputs 供下游节点消费。
+   */
+  private compressIfEnabled(node: PipelineNode): unknown {
+    if (!node.compress) {
+      return node.result;
+    }
+
+    const compressor = getCompressor();
+    const result: CompressResult = compressor.compress(node.result, node.compressOptions);
+
+    // 仅在确实进行了压缩时打印日志
+    if (result.originalLength !== result.compressedLength) {
+      const reduction = result.originalLength > 0
+        ? ((1 - result.compressedLength / result.originalLength) * 100).toFixed(0)
+        : 0;
+      console.log(
+        `[ContextCompressor] ${node.label}: ` +
+        `${result.originalLength} → ${result.compressedLength} chars ` +
+        `(-${reduction}%) [truncated=${result.truncated}] ` +
+        `(${result.durationMs}ms)`,
+      );
+    }
+
+    return result.output;
   }
 }

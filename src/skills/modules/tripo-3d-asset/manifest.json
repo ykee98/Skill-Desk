@@ -1,0 +1,102 @@
+{
+  "id": "tripo-3d-asset",
+  "name": "Tripo 3D资产生成",
+  "version": "1.0.0",
+  "description": "与 Tripo 3D 生成式 AI 平台集成，接收文本或图像输入，生成 3D 模型的结构化请求参数并返回预设资产 URL",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "media",
+  "state": "validated",
+  "triggers": [
+    "3D模型",
+    "生成3D",
+    "三维建模",
+    "3D建模",
+    "Tripo生成",
+    "tripo 3d",
+    "3d asset",
+    "立体模型"
+  ],
+  "keywords": [
+    "3D", "tripo", "model", "modeling", "asset", "三维",
+    "建模", "glb", "obj", "fbx", "mesh", "texture"
+  ],
+  "dependencies": [],
+  "tools": [
+    {
+      "name": "create_3d_task",
+      "description": "创建 3D 模型生成任务",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "prompt": { "type": "string", "description": "3D 模型文本描述" },
+          "imageUrl": { "type": "string", "description": "可选参考图像 URL" },
+          "format": { "type": "string", "enum": ["glb", "obj", "fbx"], "default": "glb" },
+          "quality": { "type": "string", "enum": ["low", "medium", "high"], "default": "medium" }
+        },
+        "required": ["prompt"]
+      }
+    },
+    {
+      "name": "query_task_status",
+      "description": "查询 3D 生成任务状态",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "taskId": { "type": "string" }
+        },
+        "required": ["taskId"]
+      }
+    },
+    {
+      "name": "download_model",
+      "description": "下载生成的 3D 模型文件",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "taskId": { "type": "string" },
+          "modelIndex": { "type": "number", "default": 0 }
+        },
+        "required": ["taskId"]
+      }
+    }
+  ],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "objectName": { "type": "string", "description": "目标物件名称" },
+      "prompt": { "type": "string", "description": "物件文本描述" },
+      "imageUrl": { "type": "string", "format": "uri", "description": "参考图像 URL" },
+      "format": { "type": "string", "enum": ["glb", "obj", "fbx"] },
+      "quality": { "type": "string", "enum": ["low", "medium", "high"] },
+      "meshDensity": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "required": ["objectName", "prompt"]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "taskId": { "type": "string" },
+      "status": { "type": "string" },
+      "modelUrls": { "type": "array", "items": { "type": "string" } },
+      "previewUrl": { "type": "string" },
+      "estimatedTimeMs": { "type": "number" },
+      "polygonCount": { "type": "string" }
+    }
+  },
+  "executionMode": "sequential",
+  "estimatedTokens": 2000,
+  "examples": [
+    {
+      "input": "生成一把暗黑哥特风格的破碎芭蕾舞鞋 3D 模型",
+      "output": "{ taskId: 'tripo-xxxx', status: 'completed', modelUrls: ['...'], previewUrl: '...' }",
+      "steps": ["解析物件描述", "构建 Tripo API 请求", "提交生成任务", "轮询任务状态", "返回模型 URL"]
+    }
+  ],
+  "tags": ["multimodal", "3D", "tripo", "modeling", "asset-generation"],
+  "isBuiltIn": false,
+  "isOfficial": false,
+  "enabled": true,
+  "createdAt": 1753800000000,
+  "updatedAt": 1753800000000
+}

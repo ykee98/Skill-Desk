@@ -1,0 +1,100 @@
+{
+  "id": "visual-prompt-optimizer",
+  "name": "视觉提示词引擎",
+  "version": "1.0.0",
+  "description": "将简短的概念意图扩写为专业图像/视频生成提示词，内置电影级光影、恐怖氛围、3A游戏质感等高阶视觉表现力增强规则",
+  "author": "SkillDesk",
+  "license": "MIT",
+  "category": "media",
+  "state": "validated",
+  "triggers": [
+    "生成分镜",
+    "视觉提示词",
+    "画面描述",
+    "电影运镜",
+    "cinematic prompt",
+    "visual storyboard",
+    "AI绘画提示词",
+    "Stable Diffusion prompt"
+  ],
+  "keywords": [
+    "visual", "prompt", "cinematic", "storyboard", "lighting",
+    "camera", "shot", "分镜", "运镜", "光影", "提示词",
+    "stable-diffusion", "midjourney", "dalle"
+  ],
+  "dependencies": [],
+  "tools": [
+    {
+      "name": "optimize_prompt",
+      "description": "将简短概念意图扩写为专业视觉生成提示词",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "concept": { "type": "string", "description": "用户的概念描述" },
+          "mood": { "type": "string", "description": "情绪基调" },
+          "visualElements": { "type": "array", "items": { "type": "string" } },
+          "shotCount": { "type": "number", "default": 6 }
+        },
+        "required": ["concept"]
+      }
+    },
+    {
+      "name": "generate_storyboard",
+      "description": "生成完整的分镜脚本（含运镜和光影）",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "concept": { "type": "string" },
+          "shots": { "type": "array" }
+        },
+        "required": ["concept", "shots"]
+      }
+    },
+    {
+      "name": "enhance_lighting",
+      "description": "为已有提示词增强光影和氛围描述",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "basePrompt": { "type": "string" },
+          "targetMood": { "type": "string" }
+        },
+        "required": ["basePrompt"]
+      }
+    }
+  ],
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "concept": { "type": "string", "description": "核心概念描述" },
+      "mood": { "type": "string", "description": "情绪与氛围" },
+      "visualElements": { "type": "array", "items": { "type": "string" }, "description": "关键视觉元素" },
+      "referenceUrls": { "type": "array", "items": { "type": "string", "format": "uri" }, "description": "参考图像 URL" }
+    },
+    "required": ["concept"]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "prompts": { "type": "array" },
+      "styleProfile": { "type": "string" },
+      "negativePrompt": { "type": "string" },
+      "colorPalette": { "type": "string" }
+    }
+  },
+  "executionMode": "sequential",
+  "estimatedTokens": 4000,
+  "examples": [
+    {
+      "input": "将'暗黑芭蕾'概念转化为 6 个电影级分镜",
+      "output": "生成 6 个分镜提示词，含运镜和光影描述，风格: AAA game cinematic",
+      "steps": ["解析概念", "匹配视觉风格", "生成分镜提示词", "增强光影描述", "组装输出"]
+    }
+  ],
+  "tags": ["multimodal", "visual", "prompt-engineering", "storyboard", "cinematic"],
+  "isBuiltIn": false,
+  "isOfficial": false,
+  "enabled": true,
+  "createdAt": 1753800000000,
+  "updatedAt": 1753800000000
+}

@@ -7,8 +7,8 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 :root {
-  --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0;
-  --text: #1e293b; --muted: #94a3b8; --primary: #6366f1; --primary-light: #eef2ff;
+  --bg: #f1f5f9; --surface: #ffffff; --border: #e2e8f0;
+  --text: #0f172a; --muted: #64748b; --primary: #6366f1; --primary-light: #eef2ff;
   --green: #22c55e; --sidebar-w: 240px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -17,31 +17,29 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
 .border-border { border-color: var(--border); } .text-foreground { color: var(--text); }
 .text-muted { color: var(--muted); } .text-primary { color: var(--primary); }
 .bg-primary { background: var(--primary); } .bg-primary-light { background: var(--primary-light); }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: all 0.2s; }
-.card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: box-shadow 0.2s, transform 0.2s; }
+.card:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04); }
 .card-clickable { cursor: pointer; } .card-clickable:active { transform: scale(0.98); }
-.btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 20px; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
-.btn-primary:hover { opacity: 0.9; }
+.btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 8px 20px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.btn-primary:hover { opacity: 0.9; box-shadow: 0 2px 8px rgba(99,102,241,0.25); }
 .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
-.btn-ghost:hover { color: var(--text); border-color: var(--primary); }
-.input-field { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+.btn-ghost:hover { color: var(--text); border-color: #cbd5e1; background: #f8fafc; }
+.input-field { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.2s, box-shadow 0.2s; background: #fff; }
 .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.08); }
-.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px; color: var(--muted); cursor: pointer; transition: all 0.15s; }
-.sidebar-item:hover { background: var(--primary-light); color: var(--primary); }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 14px; color: var(--muted); cursor: pointer; transition: all 0.15s; margin-bottom: 1px; }
+.sidebar-item:hover { background: #f1f5f9; color: var(--text); }
 .sidebar-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
-.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 500; letter-spacing: 0.01em; }
 .chip-green { background: #f0fdf4; color: #16a34a; } .chip-purple { background: #f5f3ff; color: #7c3aed; }
 .chip-blue { background: #eff6ff; color: #2563eb; }
 .animate-in { animation: fadeSlide 0.3s ease-out; }
 @keyframes fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .result-panel { max-height: 500px; overflow-y: auto; }
 .result-panel pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; line-height: 1.7; }
-.template-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; }
-.template-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-.scene-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 16px; text-align: center; }
-.scene-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
-.float-btn { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 16px rgba(99,102,241,0.4); display: flex; align-items: center; justify-content: center; font-size: 24px; z-index: 999; transition: transform 0.2s; }
-.float-btn:hover { transform: scale(1.1); }
+.template-card { display: flex; align-items: flex-start; gap: 14px; padding: 18px; }
+.template-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.scene-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; text-align: center; }
+.scene-icon { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
 ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 @media (max-width: 768px) { .sidebar { display: none !important; } .main-content { margin-left: 0 !important; } .sidebar.open { display: flex !important; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; width: 260px; box-shadow: 4px 0 20px rgba(0,0,0,0.15); } }
 </style>
@@ -108,12 +106,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
 </div>
 
 <!-- ====== SIDEBAR ====== -->
-<aside id="sidebar" class="sidebar fixed left-0 top-0 bottom-0 flex flex-col bg-surface border-r border-border z-40" style="width:var(--sidebar-w)">
-  <div class="flex items-center gap-3 px-4 py-5 border-b border-border">
+<aside id="sidebar" class="sidebar fixed left-0 top-0 bottom-0 flex flex-col bg-white border-r border-slate-200/60 z-40" style="width:var(--sidebar-w)">
+  <div class="flex items-center gap-3 px-4 py-5 border-b border-slate-100">
     <div class="w-9 h-9 rounded-xl bg-primary-light flex items-center justify-center text-lg">✨</div>
-    <div><div class="font-semibold text-sm text-foreground">AI 办公工作台</div><div class="text-xs text-muted">SkillDesk</div></div>
+    <div><div class="font-semibold text-sm text-slate-900">AI 办公工作台</div><div class="text-xs text-slate-400">SkillDesk</div></div>
   </div>
-  <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+  <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
     <div class="sidebar-item active" data-nav="home" onclick="switchView('home', this)">
       <span>🏠</span> 工作台首页
     </div>
@@ -129,31 +127,33 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
     <div class="sidebar-item" data-nav="history" onclick="switchView('history', this)">
       <span>📋</span> 历史记录
     </div>
-    <div class="pt-3 pb-1 px-2"><span class="text-xs font-medium text-muted uppercase tracking-wider">办公场景</span></div>
+    <div class="pt-4 pb-1.5 px-2"><span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">办公场景</span></div>
     <div class="sidebar-item" data-nav="scene-writing" onclick="switchView('scene-writing', this)"><span>📝</span> 写作与公文</div>
     <div class="sidebar-item" data-nav="scene-data" onclick="switchView('scene-data', this)"><span>📊</span> 报表与数据</div>
     <div class="sidebar-item" data-nav="scene-schedule" onclick="switchView('scene-schedule', this)"><span>📅</span> 日程与协同</div>
     <div class="sidebar-item" data-nav="scene-approval" onclick="switchView('scene-approval', this)"><span>✅</span> 审批与流程</div>
     <div class="sidebar-item" data-nav="scene-knowledge" onclick="switchView('scene-knowledge', this)"><span>🔍</span> 知识检索</div>
 
-    <div class="px-3" id="customCatsSection">
-      <div class="sidebar-item" onclick="showCategoryManager()">
-        <span>⚙️</span> 管理分类
+    <div id="customCatsSection">
+      <div class="pt-2">
+        <div class="sidebar-item" onclick="showCategoryManager()">
+          <span>⚙️</span> 管理分类
+        </div>
       </div>
       <div id="customCatsList"></div>
     </div>
   </nav>
-  <div class="px-4 py-3 border-t border-border text-xs space-y-1">
+  <div class="px-4 py-3 border-t border-slate-100 text-xs space-y-1.5">
     <div class="flex items-center justify-between">
-      <span><span class="text-muted">👤 </span><span id="sidebarUser" class="text-foreground font-medium"></span></span>
+      <span><span class="text-slate-400">👤 </span><span id="sidebarUser" class="text-slate-700 font-medium"></span></span>
       <span>
-        <button class="text-muted hover:text-red-500 transition" onclick="resetAllData()" title="重置数据">🔄</button>
-        <button class="ml-1 text-muted hover:text-red-500 transition" onclick="handleLogout()" title="退出登录">⏻</button>
+        <button class="text-slate-300 hover:text-red-400 transition" onclick="resetAllData()" title="重置数据">🔄</button>
+        <button class="ml-1 text-slate-300 hover:text-red-400 transition" onclick="handleLogout()" title="退出登录">⏻</button>
       </span>
     </div>
-    <div><span class="text-muted">今日已处理 </span><span class="text-primary font-semibold" id="counter-today">0</span><span class="text-muted"> 个任务</span></div>
-    <div><span class="text-muted">📋 历史记录 </span><span class="text-foreground font-medium" id="counter-history">0</span><span class="text-muted"> 条</span></div>
-    <div class="cursor-pointer text-muted hover:text-foreground transition" onclick="toggleStats()">
+    <div><span class="text-slate-400">今日已处理 </span><span class="text-primary font-semibold" id="counter-today">0</span><span class="text-slate-400"> 个任务</span></div>
+    <div><span class="text-slate-400">📋 历史记录 </span><span class="text-slate-600 font-medium" id="counter-history">0</span><span class="text-slate-400"> 条</span></div>
+    <div class="cursor-pointer text-slate-400 hover:text-slate-600 transition" onclick="toggleStats()">
       📊 <span id="statsToggleLabel">展开统计</span>
     </div>
     <div id="statsDetail" class="hidden space-y-0.5 pl-1">
@@ -164,12 +164,25 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
 </aside>
 
 <!-- ====== MAIN ====== -->
-<main id="main" class="main-content min-h-screen transition-all" style="margin-left:var(--sidebar-w)">
-  <div id="view-content" class="max-w-5xl mx-auto px-6 py-6"></div>
-</main>
+<main id="main" class="main-content flex flex-col h-screen bg-slate-50/50 transition-all overflow-hidden" style="margin-left:var(--sidebar-w)">
+  <div id="view-content" class="flex-1 overflow-y-auto max-w-5xl w-full mx-auto px-8 pt-8 pb-32"></div>
 
-<!-- Float button -->
-<button class="float-btn" onclick="toggleFloatSidebar()" title="显示/隐藏侧边栏">✨</button>
+  <!-- Bottom Command Bar -->
+  <div id="bottomBar" class="fixed bottom-0 z-30 border-t border-gray-100/50 backdrop-blur-xl bg-white/70 transition-all" style="left:var(--sidebar-w); right:0;">
+    <div class="max-w-5xl mx-auto px-8 py-4">
+      <div id="inputWrapper" class="rounded-2xl bg-white shadow-sm border border-gray-200 focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-500 transition-all flex items-end gap-2 p-2">
+        <button id="sidebarToggle" class="md:hidden shrink-0 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-gray-100 transition" onclick="toggleFloatSidebar()" title="菜单">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <textarea id="chatInput" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行..." class="flex-1 resize-none text-sm outline-none px-3 py-2.5 bg-transparent" style="max-height:100px" onkeydown="handleChatKey(event)" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+        <button id="chatSendBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-2.5 flex items-center gap-1.5 text-sm font-medium transition shadow-sm disabled:opacity-30 disabled:cursor-not-allowed" onclick="sendChat()">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+          发送
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
 
 <script>
 // ============================================================================
@@ -193,6 +206,8 @@ const TEMPLATES_DEF = [
   { id:'t4', icon:'📧', title:'邮件智能起草', desc:'描述需求自动生成邮件\n支持正式/轻松多种风格', action:'email-agent', color:'#3b82f6' },
   { id:'t5', icon:'📋', title:'合同审查助手', desc:'上传合同自动审查\n标出风险条款和建议', action:'approval-flow', color:'#ec4899' },
   { id:'t6', icon:'🔍', title:'智能知识问答', desc:'用自然语言搜公司文档\n秒回带来源引用', action:'knowledge-search', color:'#8b5cf6' },
+  { id:'t7', icon:'📝', title:'周报生成器', desc:'填写变量自动拼装 Prompt\n{{progress}} {{plan}}', action:'email-agent', color:'#6366f1', template:'根据以下内容写一份专业的本周工作周报：\n\n📌 本周进度：\n{{progress}}\n\n📅 下周计划：\n{{plan}}\n\n要求：格式规范、重点突出、用语正式' },
+  { id:'t8', icon:'📧', title:'邮件模板助手', desc:'填入收件人和内容要点\n自动生成正式邮件', action:'email-agent', color:'#3b82f6', template:'请写一封正式的工作邮件：\n\n👤 收件人：{{recipient}}\n📌 邮件主题：{{subject}}\n📝 核心内容：\n{{body}}\n\n要求：语气{{tone}}，格式专业规范，适当使用敬语' },
 ];
 
 const SCENE_NAMES = {
@@ -300,10 +315,16 @@ function deleteCategory(id) {
     if (userData.customCategories[i].id === id) { cat = userData.customCategories[i]; break; }
   }
   if (!cat) return;
-  if (!confirm('确定删除分类「' + cat.name + '」？\n该分类下的助手不会删除。')) return;
+  if (!confirm('确定删除分类「' + cat.name + '」？\n该分类下的所有快捷指令也将被删除。')) return;
+  // Cascade: delete all custom templates under this category
+  if (userData.customTemplates) {
+    var before = userData.customTemplates.length;
+    userData.customTemplates = userData.customTemplates.filter(function(t) { return t.categoryId !== id; });
+    var removed = before - userData.customTemplates.length;
+  }
   userData.customCategories = userData.customCategories.filter(function(c) { return c.id !== id; });
   saveUserData(currentUser.username, userData);
-  showToast('已删除「' + cat.name + '」');
+  showToast('已删除「' + cat.name + '」' + (removed > 0 ? '（同步清除 ' + removed + ' 个快捷指令）' : ''));
   render();
 }
 
@@ -521,6 +542,8 @@ let isProcessing = false;
 function iconSvg(name) {
   const map = {
     send: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>',
+    edit: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>',
+    check: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.5 12.75l6 6 9-13.5"/></svg>',
     copy: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>',
     doc: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>',
     refresh: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>',
@@ -540,8 +563,12 @@ function render() {
   const views = { home: renderHome, assistants: renderAssistants, workflow: renderWorkflow, shortcuts: renderShortcuts, history: renderHistory };
   var isCustomView = currentView && currentView.startsWith('custom-');
   var fn = views[currentView] || ((currentView && (currentView.startsWith('scene-') || isCustomView)) ? (function(){ return renderScene(currentView); }) : renderHome);
-  vc.innerHTML = '<div class="animate-in space-y-6">' + fn() + '</div>';
+  var isHome = !views[currentView] || currentView === 'home';
+  var wrapperClass = isHome ? 'animate-in flex flex-col min-h-full' : 'animate-in space-y-6';
+  vc.innerHTML = '<div class="' + wrapperClass + '">' + fn() + '</div>';
   updateSidebarCats();
+  updateSendButtonState();
+  updateDashboardVisibility();
 
   // Restore result panel if it existed
   if (panelHTML) {
@@ -551,6 +578,23 @@ function render() {
     vc.insertBefore(restored, vc.firstChild);
     setTimeout(() => restored.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
+}
+
+function updateSendButtonState() {
+  const btn = document.getElementById('chatSendBtn');
+  if (!btn) return;
+  const hasKey = hasApiKey();
+  btn.disabled = !hasKey;
+  btn.style.opacity = hasKey ? '' : '0.3';
+  btn.style.cursor = hasKey ? '' : 'not-allowed';
+}
+
+function updateDashboardVisibility() {
+  const dash = document.getElementById('home-dashboard');
+  if (!dash) return;
+  const conv = getActiveConv();
+  const hasMsg = conv && conv.messages.length > 0;
+  dash.classList.toggle('hidden', hasMsg);
 }
 
 // -- helpers for computing stats from userData --
@@ -578,7 +622,7 @@ function recentActivities(limit) {
 // ===== AI PROVIDER REGISTRY =====
 const AI_PROVIDERS = {
   'deepseek-chat': {
-    name: 'DeepSeek V3', provider: 'DeepSeek', format: 'openai',
+    name: 'DeepSeek V4', provider: 'DeepSeek', format: 'openai',
     endpoint: 'https://api.deepseek.com/v1/chat/completions',
     keyLabel: 'DeepSeek API Key', keyUrl: 'https://platform.deepseek.com/api_keys',
   },
@@ -613,6 +657,13 @@ function getActiveKey() {
 }
 function hasApiKey() {
   return !!getActiveKey();
+}
+
+function getConnectedLabel() {
+  if (!hasApiKey()) return '设置 API Key';
+  var model = getActiveModel();
+  var p = AI_PROVIDERS[model];
+  return '已连接 ' + (p ? p.name : model);
 }
 
 async function callAI(userMessage, historyMessages, onChunk) {
@@ -729,7 +780,7 @@ function ensureConv() {
   return conv;
 }
 function switchConv(convId) { currentConvId = convId; render(); }
-function newConversation() { currentConvId = null; render(); }
+function newConversation() { currentConvId = null; render(); updateDashboardVisibility(); }
 function deleteConversation(convId) {
   if (!userData) return;
   if (!confirm('确定删除这个对话记录吗？此操作不可恢复。')) return;
@@ -737,6 +788,7 @@ function deleteConversation(convId) {
   if (currentConvId === convId) currentConvId = null;
   saveUserData(currentUser.username, userData);
   render();
+  updateDashboardVisibility();
   showToast('对话已删除');
 }
 
@@ -883,112 +935,115 @@ function renderHome() {
   const conv = getActiveConv();
   const messages = conv ? conv.messages : [];
   const hasKey = hasApiKey();
+  const hasMessages = messages.length > 0;
 
   let html = '';
-  html += '<div>';
+  // ── Title bar ──
   html += '<div class="flex items-center justify-between">';
-  html += '<div><h1 class="text-2xl font-bold text-foreground">👋 你好，' + currentUser.username + '</h1>';
-  html += '<p class="text-muted text-sm mt-1">我是你的 AI 办公助手，可以聊天、写文档、分析数据、处理任务</p></div>';
+  html += '<div><h1 class="text-2xl font-bold text-slate-900">👋 你好，' + currentUser.username + '</h1>';
+  html += '<p class="text-slate-500 text-sm mt-1">我是你的 AI 办公助手，可以聊天、写文档、分析数据、处理任务</p></div>';
   html += '<div class="flex items-center gap-2">';
-  html += '<button class="btn-ghost text-xs flex items-center gap-1" onclick="showApiKeyDialog()" title="API 设置">⚙️ ' + (hasKey ? '已连接 Gemini' : '设置 API Key') + '</button>';
-  if ((userData?.conversations||[]).length > 0) html += '<button class="btn-ghost text-xs" onclick="newConversation()">💬 新对话</button>';
+  html += '<button class="btn-ghost text-xs flex items-center gap-1" onclick="showApiKeyDialog()" title="API 设置">⚙️ ' + getConnectedLabel() + '</button>';
+  if (hasMessages) html += '<button class="btn-ghost text-xs" onclick="newConversation()">💬 新对话</button>';
   html += '</div></div>';
 
-  // Chat area
-  html += '<div class="card flex flex-col mt-4" style="min-height:360px;max-height:520px">';
-  html += '<div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3" style="min-height:280px;max-height:420px">';
+  // ── Chat messages area (flex-1 when dashboard hidden) ──
+  html += '<div id="chatMessagesContainer" class="mt-5' + (hasMessages ? ' flex-1 flex flex-col min-h-0' : '') + '">';
+  html += '<div class="bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col overflow-hidden' + (hasMessages ? ' flex-1 min-h-0' : '') + '" style="' + (hasMessages ? '' : 'min-height:200px;') + '">';
+  html += '<div id="chatMessages" class="overflow-y-auto p-4 space-y-3"' + (hasMessages ? ' style="max-height:none;flex:1"' : ' style="min-height:160px;max-height:320px"') + '>';
 
   if (messages.length === 0) {
-    html += '<div class="text-center text-muted py-12 space-y-3">';
+    html += '<div class="text-center py-12 space-y-4">';
     html += '<div class="text-4xl">✨</div>';
-    html += '<p class="text-sm">开始对话吧，任何问题都可以问我</p>';
+    html += '<p class="text-sm text-slate-400">开始对话吧，任何问题都可以问我</p>';
     html += '<div class="flex justify-center gap-2 flex-wrap">';
-    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'帮我写一份本周工作周报\')">📊 写周报</button>';
-    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'分析远程办公的优缺点\')">💡 分析话题</button>';
-    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'帮我翻译：Hello, how are you?\')">🌐 翻译</button>';
-    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'解释一下什么是机器学习\')">📚 学习</button>';
-    html += '<button class="btn-ghost text-xs" onclick="quickChat(\'给我一些提高工作效率的建议\')">⚡ 效率</button>';
+    html += '<button class="rounded-full border border-gray-200 text-xs text-slate-500 px-3.5 py-1.5 hover:bg-gray-50 hover:border-gray-300 hover:text-slate-700 transition" onclick="quickChat(\'帮我写一份本周工作周报\')">📊 写周报</button>';
+    html += '<button class="rounded-full border border-gray-200 text-xs text-slate-500 px-3.5 py-1.5 hover:bg-gray-50 hover:border-gray-300 hover:text-slate-700 transition" onclick="quickChat(\'分析远程办公的优缺点\')">💡 分析话题</button>';
+    html += '<button class="rounded-full border border-gray-200 text-xs text-slate-500 px-3.5 py-1.5 hover:bg-gray-50 hover:border-gray-300 hover:text-slate-700 transition" onclick="quickChat(\'帮我翻译：Hello, how are you?\')">🌐 翻译</button>';
+    html += '<button class="rounded-full border border-gray-200 text-xs text-slate-500 px-3.5 py-1.5 hover:bg-gray-50 hover:border-gray-300 hover:text-slate-700 transition" onclick="quickChat(\'解释一下什么是机器学习\')">📚 学习</button>';
+    html += '<button class="rounded-full border border-gray-200 text-xs text-slate-500 px-3.5 py-1.5 hover:bg-gray-50 hover:border-gray-300 hover:text-slate-700 transition" onclick="quickChat(\'给我一些提高工作效率的建议\')">⚡ 效率</button>';
     html += '</div></div>';
   } else {
     for (const m of messages) {
       const isUser = m.role === 'user';
       html += '<div class="flex ' + (isUser ? 'justify-end' : 'justify-start') + '">';
-      html += '<div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ' + (isUser ? 'bg-primary text-white' : 'bg-bg border border-border') + '">';
+      html += '<div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ' + (isUser ? 'bg-primary text-white' : 'bg-slate-50 border border-slate-100') + '">';
       html += '<div style="white-space:pre-wrap;word-break:break-word">' + escapeHtml(m.content) + '</div>';
-      html += '<div class="text-xs mt-1 ' + (isUser ? 'text-white/60' : 'text-muted') + '">' + getTimeAgo(m.time) + '</div>';
+      html += '<div class="text-xs mt-1 ' + (isUser ? 'text-white/60' : 'text-slate-400') + '">' + getTimeAgo(m.time) + '</div>';
       html += '</div></div>';
     }
   }
   if (isChatting) {
-    html += '<div class="flex justify-start"><div class="bg-bg border border-border rounded-2xl px-4 py-2.5 text-sm text-muted"><div id="streamingBubble" class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm bg-bg border border-border"><div id="streamingContent" style="white-space:pre-wrap;word-break:break-word"></div><div class="text-xs mt-1 text-muted">● 生成中...</div></div></div></div>';
+    html += '<div class="flex justify-start"><div class="bg-slate-50 border border-slate-100 rounded-2xl px-4 py-2.5 text-sm text-slate-500"><div id="streamingBubble" class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm bg-slate-50 border border-slate-100"><div id="streamingContent" style="white-space:pre-wrap;word-break:break-word"></div><div class="text-xs mt-1 text-slate-400">● 生成中...</div></div></div></div>';
   }
-  html += '</div>';
+  html += '</div></div></div>';
 
-  // Input
-  html += '<div class="border-t border-border p-3 flex gap-2">';
-  html += '<textarea id="chatInput" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行..." class="flex-1 resize-none text-sm outline-none px-3 py-2 rounded-xl border border-border focus:border-primary transition" style="max-height:100px" onkeydown="handleChatKey(event)" oninput="this.style.height=\'auto\';this.style.height=Math.min(this.scrollHeight,100)+\'px\'"></textarea>';
-  html += '<button id="chatSendBtn" class="btn-primary flex items-center gap-1 px-4" onclick="sendChat()"' + (!hasKey ? ' disabled style="opacity:0.4"' : '') + '><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg></button>';
-  html += '</div></div>';
+  // ── Home Dashboard (hidden when conversation active) ──
+  html += '<div id="home-dashboard" class="transition-opacity duration-300' + (hasMessages ? ' hidden' : '') + '">';
 
   // API key warning
   if (!hasKey) {
-    html += '<div class="card p-3 bg-yellow-50 border-yellow-200 text-sm text-yellow-800 mt-2 flex items-center gap-2"><span>⚠️</span> 尚未设置 Gemini API Key，<button class="underline font-medium" onclick="showApiKeyDialog()">点此设置</button>（免费获取：<a href="https://aistudio.google.com/apikey" target="_blank" class="underline">aistudio.google.com</a>）</div>';
+    html += '<div class="rounded-xl p-3.5 bg-amber-50 border border-amber-200 text-sm text-amber-800 mt-4 flex items-center gap-2"><span>⚠️</span> 尚未设置 Gemini API Key，<button class="underline font-medium" onclick="showApiKeyDialog()">点此设置</button>（免费获取：<a href="https://aistudio.google.com/apikey" target="_blank" class="underline">aistudio.google.com</a>）</div>';
   }
 
   // Conversation tabs
   if ((userData?.conversations||[]).length > 1) {
-    html += '<div class="mt-2 flex gap-2 overflow-x-auto pb-1">';
+    html += '<div class="mt-4 flex gap-2 overflow-x-auto pb-1">';
     for (const c of (userData.conversations||[]).slice(0, 15)) {
       const active = c.id === currentConvId;
-      html += '<span class="shrink-0 inline-flex items-center gap-0.5 text-xs px-3 py-1 rounded-full border ' + (active ? 'bg-primary-light border-primary text-primary font-medium' : 'border-border text-muted hover:border-primary') + ' transition">';
+      html += '<span class="shrink-0 inline-flex items-center gap-0.5 text-xs px-3 py-1 rounded-full ' + (active ? 'bg-indigo-50 border border-indigo-200 text-indigo-600 font-medium' : 'border border-gray-200 text-slate-500 hover:border-gray-300 hover:bg-gray-50') + ' transition">';
       html += '<span class="cursor-pointer" onclick="switchConv(\'' + c.id + '\')">💬 ' + escapeHtml(c.title.slice(0, 15)) + (c.title.length > 15 ? '...' : '') + '</span>';
-      html += '<span class="cursor-pointer text-muted hover:text-red-500 ml-0.5" onclick="event.stopPropagation();deleteConversation(\'' + c.id + '\')" title=\"删除对话\">×</span>';
+      html += '<span class="cursor-pointer text-slate-300 hover:text-red-400 ml-0.5" onclick="event.stopPropagation();deleteConversation(\'' + c.id + '\')" title=\"删除对话\">×</span>';
       html += '</span>';
     }
     html += '</div>';
   }
 
   // Office templates
-  html += '<details class="mt-4" open><summary class="text-base font-semibold text-foreground cursor-pointer mb-3">⚡ 高频办公模板</summary><div class="grid grid-cols-3 gap-3">';
+  html += '<details class="mt-5" open><summary class="text-base font-semibold text-slate-800 cursor-pointer mb-3">⚡ 高频办公模板</summary><div class="grid grid-cols-3 gap-3">';
   for (const t of getAllTemplates()) {
-    html += '<div class="card card-clickable template-card" onclick="useTemplate(\'' + t.action + '\',\'' + t.title + '\')"><div class="template-icon" style="background:' + t.color + '15">' + t.icon + '</div><div class="flex-1"><div class="font-medium text-sm">' + t.title + '</div><div class="text-xs text-muted mt-1 whitespace-pre-line">' + t.desc + '</div></div></div>';
+    var clickHandler = t.template ? ('executeShortcutById(\'' + t.id + '\')') : ('useTemplate(\'' + t.action + '\',\'' + t.title + '\')');
+    html += '<div class="bg-white border border-gray-100 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 template-card" onclick="' + clickHandler + '"><div class="template-icon" style="background:' + t.color + '15">' + t.icon + '</div><div class="flex-1"><div class="font-semibold text-sm text-slate-800">' + t.title + '</div><div class="text-xs text-slate-400 mt-1 leading-relaxed whitespace-pre-line">' + t.desc + '</div></div></div>';
   }
-  html += '</div></details><div class="flex justify-end mt-1"><button class="btn-ghost text-xs" onclick="showTemplateManager()">⚙️ 管理快捷指令</button></div>';
+  html += dashedPlaceholderCard('创建自定义助手', 'showShortcutBuilder()');
+  html += '</div></details><div class="flex justify-end mt-2"><button class="btn-ghost text-xs" onclick="showTemplateManager()">⚙️ 管理快捷指令</button></div>';
 
   // Recent activity
-  html += '<div><h2 class="text-base font-semibold text-foreground mb-3 mt-4">🕐 最近使用</h2><div class="card divide-y divide-border">';
+  html += '<div><h2 class="text-base font-semibold text-slate-800 mb-3 mt-5">🕐 最近使用</h2><div class="bg-white border border-gray-100 rounded-xl divide-y divide-gray-50">';
   if (activities.length === 0) {
-    html += '<div class="px-4 py-8 text-center text-muted text-sm">还没有使用记录<br>开始对话或使用模板吧 ✨</div>';
+    html += '<div class="px-4 py-8 text-center text-slate-400 text-sm">还没有使用记录<br>开始对话或使用模板吧 ✨</div>';
   } else {
     for (const r of activities.slice(0, 8)) {
       const a = ASSISTANTS_DEF.find(a => a.id === r.assistantId);
-      html += '<div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition" onclick="useTemplate(\'' + r.assistantId + '\',\'' + r.title + '\')"><span class="text-lg">' + (a?.icon || '📦') + '</span><span class="flex-1 text-sm">' + r.title + '</span><span class="text-xs text-muted">' + getTimeAgo(r.time) + '</span></div>';
+      html += '<div class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50/60 cursor-pointer transition" onclick="useTemplate(\'' + r.assistantId + '\',\'' + r.title + '\')"><span class="text-lg">' + (a?.icon || '📦') + '</span><span class="flex-1 text-sm text-slate-700">' + r.title + '</span><span class="text-xs text-slate-400">' + getTimeAgo(r.time) + '</span></div>';
     }
   }
-  html += '</div></div></div>';
+  html += '</div></div>';
+
+  html += '</div>'; // close home-dashboard
 
   return html;
 }
 // ===== ASSISTANTS =====
 function renderAssistants() {
   return `
-  <div class="flex items-center justify-between">
-    <div><h1 class="text-xl font-bold text-foreground">🤖 AI 助手库</h1><p class="text-sm text-muted mt-1">选择一个助手开始工作，或直接在首页输入框描述你的需求</p></div>
-    <input type="text" placeholder="搜索助手..." oninput="filterAssistants(this.value)" class="input-field w-48">
+  <div class="flex items-center justify-between mb-5">
+    <div><h1 class="text-2xl font-bold text-slate-900">🤖 AI 助手库</h1><p class="text-sm text-slate-500 mt-1">选择一个助手开始工作，或直接在首页输入框描述你的需求</p></div>
+    <input type="text" placeholder="搜索助手..." oninput="filterAssistants(this.value)" class="input-field w-52">
   </div>
   <div id="assistantGrid" class="grid grid-cols-2 gap-3">
     ${ASSISTANTS_DEF.map(a=>{
       const s = getAsstStats(a.id);
       return `
-      <div class="card card-clickable p-4 flex gap-4" onclick="useTemplate('${a.id}','${a.desc.split('。')[0]}')" data-id="${a.id}">
+      <div class="bg-white border border-gray-100 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 p-4 flex gap-4" onclick="useTemplate('${a.id}','${a.desc.split('。')[0]}')" data-id="${a.id}">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${a.color}15">${a.icon}</div>
         <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2"><span class="font-medium text-sm">${a.name}</span><span class="chip chip-purple">${a.cat}</span></div>
-          <div class="text-xs text-muted mt-1 line-clamp-2">${a.desc}</div>
+          <div class="flex items-center gap-2"><span class="font-semibold text-sm text-slate-800">${a.name}</span><span class="chip chip-purple">${a.cat}</span></div>
+          <div class="text-xs text-slate-400 mt-1 line-clamp-2">${a.desc}</div>
           <div class="flex items-center gap-3 mt-2 text-xs">
             ${s.uses > 0
-              ? `<span class="text-muted">🕐 已省时 <b class="text-green-600">${fmtHours(s.savedMinutes)}</b></span><span class="text-muted">📊 使用 <b>${s.uses}</b> 次</span><span class="text-muted">✅ 成功率 <b>${s.rate}</b></span>`
-              : '<span class="text-muted">🆕 尚未使用</span>'}
+              ? `<span class="text-slate-400">🕐 已省时 <b class="text-green-600">${fmtHours(s.savedMinutes)}</b></span><span class="text-slate-400">📊 使用 <b>${s.uses}</b> 次</span><span class="text-slate-400">✅ 成功率 <b>${s.rate}</b></span>`
+              : '<span class="text-slate-400">🆕 尚未使用</span>'}
           </div>
         </div>
       </div>`;
@@ -1000,7 +1055,7 @@ function renderAssistants() {
 function renderWorkflow() {
   return `
   <div><h1 class="text-xl font-bold text-foreground">⚡ 自动化工作流</h1><p class="text-sm text-muted mt-1">把多个操作串成一条龙：输入一句话，AI 自动拆解并执行</p></div>
-  <div class="card p-4 space-y-3">
+  <div class="bg-white border border-gray-100 rounded-xl p-5 space-y-3">
     <label class="text-sm font-medium">描述你的复杂任务</label>
     <div class="flex gap-3">
       <textarea id="wfInput" rows="2" placeholder="例如：帮我整理上周评审会纪要，提取待办事项，生成Word报告，然后发邮件给所有参会人员..."
@@ -1017,17 +1072,19 @@ function renderWorkflow() {
 }
 
 function renderShortcuts() {
-  return `
-  <div class="flex items-center justify-between">
-    <div><h1 class="text-xl font-bold text-foreground">📌 我的快捷指令</h1><p class="text-sm text-muted mt-1">你常用的工作模板，一键启动</p></div>
-    <span class="text-xs text-muted">💡 在首页输入你想要的快捷指令即可自动创建</span>
-  </div>
-  <div class="grid grid-cols-2 gap-3">${TEMPLATES_DEF.map(t=>`
-    <div class="card card-clickable p-4 flex gap-4" onclick="useTemplate('${t.action}','${t.title}')">
-      <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${t.color}15">${t.icon}</div>
-      <div class="flex-1"><div class="font-medium text-sm">${t.title}</div><div class="text-xs text-muted mt-1">${t.desc.split('\\n')[0]}</div><div class="mt-2"><span class="chip chip-green">一键执行</span></div></div>
-    </div>`).join('')}
-  </div>`;
+  var templates = getAllTemplates();
+  var cards = '';
+  for (var i = 0; i < templates.length; i++) {
+    var t = templates[i];
+    var clickHandler = t.template ? ('executeShortcutById(\'' + t.id + '\')') : ('useTemplate(\'' + t.action + '\',\'' + t.title + '\')');
+    var chipClass = t.template ? 'chip-purple' : 'chip-green';
+    var chipLabel = t.template ? '⚡ 智能模板' : '一键执行';
+    cards += '<div class="bg-white border border-gray-100 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 p-4 flex gap-4" onclick="' + clickHandler + '">';
+    cards += '<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:' + (t.color || '#6366f1') + '15">' + t.icon + '</div>';
+    cards += '<div class="flex-1"><div class="font-medium text-sm">' + t.title + '</div><div class="text-xs text-muted mt-1">' + (t.desc || '').split('\\n')[0] + '</div><div class="mt-2"><span class="chip ' + chipClass + '">' + chipLabel + '</span></div></div></div>';
+  }
+  cards += dashedPlaceholderCard('创建自定义助手', 'showShortcutBuilder()');
+  return '<div class="flex items-center justify-between"><div><h1 class="text-xl font-bold text-foreground">📌 我的快捷指令</h1><p class="text-sm text-muted mt-1">你常用的工作模板，一键启动</p></div><button class="btn-ghost text-xs" onclick="showShortcutBuilder()">🤖 创建智能指令</button></div><div class="grid grid-cols-2 gap-3">' + cards + '</div>';
 }
 
 
@@ -1044,7 +1101,7 @@ function renderCustomScene(sceneId) {
   for (var j = 0; j < items.length; j++) {
     var a = items[j];
     var s = getAsstStats(a.id);
-    cards += '<div class="card card-clickable p-4 flex gap-4" onclick="useTemplate(\'' + a.id + '\',\'' + a.desc.split('。')[0].replace(/'/g,"\\'") + '\')">';
+    cards += '<div class="bg-white border border-gray-100 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 p-4 flex gap-4" onclick="useTemplate(\'' + a.id + '\',\'' + a.desc.split('。')[0].replace(/'/g,"\\'") + '\')">';
     cards += '<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:' + a.color + '15">' + a.icon + '</div>';
     cards += '<div class="flex-1"><div class="font-medium text-sm">' + a.name + '</div>';
     cards += '<div class="text-xs text-muted mt-1">' + a.desc + '</div>';
@@ -1058,17 +1115,16 @@ function renderScene(sceneId) {
   if (sceneId && sceneId.startsWith("custom-")) return renderCustomScene(sceneId);
   const label = SCENE_NAMES[sceneId] || sceneId;
   const items = ASSISTANTS_DEF.filter(a=>a.scene===sceneId);
-  return `
-  <div><h1 class="text-xl font-bold text-foreground">${label}</h1><p class="text-sm text-muted mt-1">${items.length} 个可用助手</p></div>
-  <div class="grid grid-cols-2 gap-3">${items.map(a=>{
-    const s = getAsstStats(a.id);
-    return `
-    <div class="card card-clickable p-4 flex gap-4" onclick="useTemplate('${a.id}','${a.desc.split('。')[0]}')">
-      <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:${a.color}15">${a.icon}</div>
-      <div class="flex-1"><div class="font-medium text-sm">${a.name}</div><div class="text-xs text-muted mt-1">${a.desc}</div>
-        <div class="text-xs text-muted mt-2">${s.uses > 0 ? `🕐 省时 <b class="text-green-600">${fmtHours(s.savedMinutes)}</b> · 📊 <b>${s.uses}</b> 次 · ✅ ${s.rate}` : '🆕 尚未使用'}</div></div>
-    </div>`}).join('')}
-  </div>`;
+  var cards = '';
+  for (var i = 0; i < items.length; i++) {
+    var a = items[i], s = getAsstStats(a.id);
+    cards += '<div class="bg-white border border-gray-100 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 p-4 flex gap-4" onclick="useTemplate(\'' + a.id + '\',\'' + a.desc.split('。')[0] + '\')">';
+    cards += '<div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:' + a.color + '15">' + a.icon + '</div>';
+    cards += '<div class="flex-1"><div class="font-medium text-sm">' + a.name + '</div><div class="text-xs text-muted mt-1">' + a.desc + '</div>';
+    cards += '<div class="text-xs text-muted mt-2">' + (s.uses > 0 ? '🕐 省时 <b class="text-green-600">' + fmtHours(s.savedMinutes) + '</b> · 📊 <b>' + s.uses + '</b> 次 · ✅ ' + s.rate : '🆕 尚未使用') + '</div></div></div>';
+  }
+  cards += dashedPlaceholderCard('创建自定义助手', 'showShortcutBuilder()');
+  return '<div><h1 class="text-xl font-bold text-foreground">' + label + '</h1><p class="text-sm text-muted mt-1">' + items.length + ' 个可用助手</p></div><div class="grid grid-cols-2 gap-3">' + cards + '</div>';
 }
 
 // ============================================================================
@@ -1092,13 +1148,19 @@ function showResultPanel(title, assistantId) {
         <span class="text-xl">${assistant.icon}</span><span class="font-semibold text-sm">${assistant.name}</span><span class="chip chip-green">✅ 处理完成</span>
       </div>
       <div class="flex items-center gap-2">
-        <button class="btn-ghost flex items-center gap-1" onclick="copyResult()">${iconSvg('copy')} 复制</button>
-        <button class="btn-ghost flex items-center gap-1" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
-        <button class="btn-ghost flex items-center gap-1" onclick="refineResult()">${iconSvg('refresh')} 换个语气</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="enterEditMode()">${iconSvg('edit')} 编辑</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="copyResult()">${iconSvg('copy')} 复制</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="refineResult()">${iconSvg('refresh')} 换个语气</button>
+        <button class="btn-ghost flex items-center gap-1 edit-actions hidden bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100" onclick="saveEdit()">${iconSvg('check')} 保存</button>
+        <button class="btn-ghost flex items-center gap-1 edit-actions hidden" onclick="cancelEdit()">✕ 取消</button>
         <button class="btn-ghost" onclick="document.getElementById('resultPanel').remove();render();">${iconSvg('close')}</button>
       </div>
     </div>
-    <div class="result-panel bg-bg rounded-xl p-5 border border-border"><pre>${sampleContent}</pre></div>
+    <div class="result-panel bg-slate-50/80 rounded-xl p-5 border border-gray-100">
+      <pre class="readonly-content">${sampleContent}</pre>
+      <textarea class="edit-textarea hidden w-full min-h-[200px] p-4 bg-white border border-indigo-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-y text-gray-700 font-mono text-sm transition-all"></textarea>
+    </div>
     <div class="flex items-center gap-3 text-xs text-muted">
       <span>🕐 本次省时约 <b class="text-green-600">15 分钟</b></span><span>·</span><span>✅ AI 生成内容，请审核后使用</span><span>·</span>
       <button class="text-primary hover:underline" onclick="refineResult()">不满意？点此优化</button>
@@ -1129,6 +1191,9 @@ function switchView(view, sidebarEl) {
     const nav = document.querySelector(`.sidebar-item[data-nav="${view}"]`);
     if (nav) nav.classList.add('active');
   }
+  // 仅首页显示底部指令舱
+  const bar = document.getElementById('bottomBar');
+  if (bar) bar.style.display = (view === 'home') ? '' : 'none';
   document.getElementById('view-content').scrollIntoView({behavior:'smooth'});
   render();
 }
@@ -1191,13 +1256,19 @@ function useTemplate(actionId, title) {
         <span class="chip chip-green">✅ 处理完成</span>
       </div>
       <div class="flex items-center gap-2">
-        <button class="btn-ghost flex items-center gap-1" onclick="copyResult()">${iconSvg('copy')} 复制</button>
-        <button class="btn-ghost flex items-center gap-1" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
-        <button class="btn-ghost flex items-center gap-1" onclick="refineResult()">${iconSvg('refresh')} 换个语气</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="enterEditMode()">${iconSvg('edit')} 编辑</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="copyResult()">${iconSvg('copy')} 复制</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="refineResult()">${iconSvg('refresh')} 换个语气</button>
+        <button class="btn-ghost flex items-center gap-1 edit-actions hidden bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100" onclick="saveEdit()">${iconSvg('check')} 保存</button>
+        <button class="btn-ghost flex items-center gap-1 edit-actions hidden" onclick="cancelEdit()">✕ 取消</button>
         <button class="btn-ghost" onclick="document.getElementById('resultPanel').remove();render();">${iconSvg('close')}</button>
       </div>
     </div>
-    <div class="result-panel bg-bg rounded-xl p-5 border border-border"><pre>${sampleContent}</pre></div>
+    <div class="result-panel bg-slate-50/80 rounded-xl p-5 border border-gray-100">
+      <pre class="readonly-content">${sampleContent}</pre>
+      <textarea class="edit-textarea hidden w-full min-h-[200px] p-4 bg-white border border-indigo-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-y text-gray-700 font-mono text-sm transition-all"></textarea>
+    </div>
     <div class="flex items-center gap-3 text-xs text-muted"><span>🕐 本次省时约 <b class="text-green-600">15 分钟</b></span><span>·</span><span>✅ AI 生成内容，请审核后使用</span><span>·</span><button class="text-primary hover:underline" onclick="refineResult()">不满意？点此优化</button></div>
   `;
 
@@ -1241,18 +1312,49 @@ function runWorkflow() {
 }
 
 function copyResult() {
-  const pre = document.querySelector('.result-panel pre');
+  const pre = document.querySelector('.result-panel .readonly-content');
   if (pre) { navigator.clipboard.writeText(pre.textContent).then(()=>showToast('✅ 已复制到剪贴板')); }
 }
 function exportResult() { showToast('📥 已导出为 Word 文档（模拟）'); }
 function refineResult() {
-  const pre = document.querySelector('.result-panel pre');
+  const pre = document.querySelector('.result-panel .readonly-content');
   if (pre) {
     const tones = ['正式', '轻松', '简洁', '详细'];
     const tone = tones[Math.floor(Math.random()*tones.length)];
     pre.textContent = `【已切换为「${tone}」风格】\n\n` + pre.textContent.replace(/^【.*?】\n\n/, '');
     showToast(`✨ 已切换为「${tone}」风格`);
   }
+}
+
+// ── Inline Editing ──
+function enterEditMode() {
+  var panel = document.getElementById('resultPanel');
+  if (!panel) return;
+  var pre = panel.querySelector('.readonly-content');
+  var ta = panel.querySelector('.edit-textarea');
+  ta.value = pre.textContent;
+  pre.classList.add('hidden'); ta.classList.remove('hidden');
+  panel.querySelectorAll('.view-actions').forEach(function(b){ b.classList.add('hidden'); });
+  panel.querySelectorAll('.edit-actions').forEach(function(b){ b.classList.remove('hidden'); });
+}
+function saveEdit() {
+  var panel = document.getElementById('resultPanel');
+  if (!panel) return;
+  var pre = panel.querySelector('.readonly-content');
+  var ta = panel.querySelector('.edit-textarea');
+  pre.textContent = ta.value;
+  exitEditMode(panel);
+  showToast('✅ 已保存修改');
+}
+function cancelEdit() {
+  var panel = document.getElementById('resultPanel');
+  if (panel) exitEditMode(panel);
+}
+function exitEditMode(panel) {
+  panel.querySelector('.readonly-content').classList.remove('hidden');
+  panel.querySelector('.edit-textarea').classList.add('hidden');
+  panel.querySelectorAll('.view-actions').forEach(function(b){ b.classList.remove('hidden'); });
+  panel.querySelectorAll('.edit-actions').forEach(function(b){ b.classList.add('hidden'); });
 }
 function filterAssistants(val) {
   document.querySelectorAll('#assistantGrid [data-id]').forEach(card=>{
@@ -1338,12 +1440,18 @@ function viewHistory(id) {
         <span class="text-xs text-muted">${getTimeAgo(item.createdAt)}</span>
       </div>
       <div class="flex items-center gap-2">
-        <button class="btn-ghost flex items-center gap-1" onclick="copyResult()">${iconSvg('copy')} 复制</button>
-        <button class="btn-ghost flex items-center gap-1" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="enterEditMode()">${iconSvg('edit')} 编辑</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="copyResult()">${iconSvg('copy')} 复制</button>
+        <button class="btn-ghost flex items-center gap-1 view-actions" onclick="exportResult()">${iconSvg('doc')} 导出 Word</button>
+        <button class="btn-ghost flex items-center gap-1 edit-actions hidden bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100" onclick="saveEdit()">${iconSvg('check')} 保存</button>
+        <button class="btn-ghost flex items-center gap-1 edit-actions hidden" onclick="cancelEdit()">✕ 取消</button>
         <button class="btn-ghost" onclick="document.getElementById('resultPanel').remove();render();">${iconSvg('close')}</button>
       </div>
     </div>
-    <div class="result-panel bg-bg rounded-xl p-5 border border-border"><pre>${item.content}</pre></div>
+    <div class="result-panel bg-slate-50/80 rounded-xl p-5 border border-gray-100">
+      <pre class="readonly-content">${item.content}</pre>
+      <textarea class="edit-textarea hidden w-full min-h-[200px] p-4 bg-white border border-indigo-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-y text-gray-700 font-mono text-sm transition-all"></textarea>
+    </div>
     <div class="text-xs text-muted">📅 创建于 ${new Date(item.createdAt).toLocaleString('zh-CN')}</div>
   `;
   const vc = document.getElementById('view-content');
@@ -1366,11 +1474,11 @@ function renderHistory() {
     </div>` : `
     <div class="space-y-2">
       ${history.map(h=>`
-        <div class="card card-clickable p-4 flex items-center gap-4 group">
+        <div class="bg-white border border-gray-100 rounded-xl cursor-pointer hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 p-4 flex items-center gap-4 group">
           <span class="text-xl shrink-0">${h.icon}</span>
           <div class="flex-1 min-w-0 cursor-pointer" onclick="viewHistory('${h.id}')">
-            <div class="text-sm font-medium text-foreground truncate">${h.title}</div>
-            <div class="text-xs text-muted mt-0.5 flex items-center gap-2">
+            <div class="text-sm font-semibold text-slate-800 truncate">${h.title}</div>
+            <div class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
               <span>${getTimeAgo(h.createdAt)}</span>
               <span>·</span>
               <span>${h.content.slice(0,60).replace(/\\n/g,' ')}...</span>
@@ -1448,7 +1556,7 @@ function showTemplateManager(){
   for(var i=0;i<a.length;i++){var t=a[i],isP=t.id.indexOf('ct-')!==0||isPresetTemplate(t.id);
     r+='<div class="flex items-center gap-3 p-3 rounded-xl border border-border bg-surface">';
     r+='<div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:'+(t.color||'#6366f1')+'15">'+t.icon+'</div>';
-    r+='<div class="flex-1 min-w-0"><div class="text-sm font-medium">'+t.title+'</div><div class="text-xs text-muted truncate">'+t.desc+'</div></div>';
+    r+='<div class="flex-1 min-w-0"><div class="text-sm font-medium">'+t.title+(t.template?' <span class="chip chip-purple text-[10px]">智能</span>':'')+'</div><div class="text-xs text-muted truncate">'+t.desc+'</div></div>';
     if(isP){r+='<span class="text-xs text-muted shrink-0">系统预置</span>'}
     else{r+='<button class="btn-ghost text-xs shrink-0" data-act="edTmpl" data-id="'+t.id+'">改名</button><button class="btn-ghost text-xs text-red-500 shrink-0" data-act="delTmpl" data-id="'+t.id+'">删除</button>'}
     r+='</div>'}
@@ -1460,13 +1568,174 @@ function showTemplateManager(){
   h+='<div class="border-t border-border pt-4"><div class="grid grid-cols-2 gap-3">';
   h+='<input id="nTn" class="input-field" placeholder="指令名称"><select id="nTa" class="input-field"><option value="">选择关联助手</option>'+o+'</select>';
   h+='<input id="nTd" class="input-field" placeholder="简短描述"><input id="nTi" class="input-field" placeholder="📝" maxlength="2" value="📝">';
-  h+='</div><button class="btn-primary w-full mt-3" onclick="addTemplate()">+ 新增</button></div></div></div>';
+  h+='</div><button class="btn-primary w-full mt-3" onclick="addTemplate()">+ 新增</button>';
+  h+='<button class="btn-ghost w-full mt-2 text-indigo-600 border-indigo-200 hover:bg-indigo-50" onclick="showShortcutBuilder()">🤖 高级模式：创建带变量的智能指令</button></div></div></div>';
   var d=document.createElement('div');d.innerHTML=h;document.body.appendChild(d.firstChild)}
 function handleTmplAct(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-act'),id=b.getAttribute('data-id');if(a==='edTmpl')editTemplate(id);if(a==='delTmpl')deleteTemplate(id)}
 function closeTmplManager(){var e=document.getElementById('tmplO');if(e)e.remove()}
-function addTemplate(){var n=document.getElementById('nTn').value.trim(),a=document.getElementById('nTa').value,d=document.getElementById('nTd').value.trim(),ic=document.getElementById('nTi').value.trim()||'📝';if(!n)return showToast('请输入名称');if(!a)return showToast('请选择助手');if(!userData)return;if(!userData.customTemplates)userData.customTemplates=[];userData.customTemplates.push({id:'ct-'+Date.now(),icon:ic,title:n,desc:d||n,action:a,color:'#6366f1'});saveUserData(currentUser.username,userData);closeTmplManager();showToast('指令已添加');render()}
+function getActiveCategoryId(){if(currentView&&currentView.startsWith('custom-'))return currentView;return null}
+function dashedPlaceholderCard(label, onclick) {
+  return '<div class="border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center gap-2 p-6 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/30 transition-all duration-200" onclick="' + onclick + '">' +
+    '<div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-xl">+</div>' +
+    '<span class="text-xs text-slate-400 font-medium">' + (label || '创建自定义助手') + '</span></div>';
+}
+function addTemplate(){var n=document.getElementById('nTn').value.trim(),a=document.getElementById('nTa').value,d=document.getElementById('nTd').value.trim(),ic=document.getElementById('nTi').value.trim()||'📝';if(!n)return showToast('请输入名称');if(!a)return showToast('请选择助手');if(!userData)return;if(!userData.customTemplates)userData.customTemplates=[];userData.customTemplates.push({id:'ct-'+Date.now(),icon:ic,title:n,desc:d||n,action:a,color:'#6366f1',categoryId:getActiveCategoryId()});saveUserData(currentUser.username,userData);closeTmplManager();showToast('指令已添加');render()}
 function editTemplate(id){if(!userData)return;var t=null;for(var i=0;i<userData.customTemplates.length;i++){if(userData.customTemplates[i].id===id){t=userData.customTemplates[i];break}}if(!t)return;var nn=prompt('修改名称：',t.title);if(nn&&nn.trim()){t.title=nn.trim();var nd=prompt('修改描述：',t.desc);if(nd)t.desc=nd;saveUserData(currentUser.username,userData);closeTmplManager();showToast('已更新');render()}}
 function deleteTemplate(id){if(!userData)return;if(!confirm('确定删除？'))return;userData.customTemplates=userData.customTemplates.filter(function(t){return t.id!==id});saveUserData(currentUser.username,userData);closeTmplManager();showToast('已删除');render()}
+
+// ── Smart Shortcut System ──
+
+function parseVariables(template) {
+  var re = /\{\{(\w+)\}\}/g, vars = [], m;
+  while ((m = re.exec(template)) !== null) {
+    if (vars.indexOf(m[1]) === -1) vars.push(m[1]);
+  }
+  return vars;
+}
+
+function isLongField(name) {
+  return /(content|body|detail|desc|plan|summary|progress|内容|详情|描述|计划|进展)/i.test(name);
+}
+
+function showShortcutBuilder() {
+  closeTmplManager();
+  var h = '<div id="scbO" class="fixed inset-0 bg-black/40 z-[210] flex items-center justify-center p-4" onclick="if(event.target===this)closeShortcutBuilder()">';
+  h += '<div class="bg-white rounded-2xl shadow-xl w-full max-w-xl p-6 space-y-4 animate-in" style="max-height:90vh;overflow-y:auto">';
+  h += '<div class="flex items-center justify-between"><h2 class="text-lg font-bold">⚡ 创建智能快捷指令</h2><button class="text-muted hover:text-foreground" onclick="closeShortcutBuilder()">✕</button></div>';
+
+  // AI generate
+  h += '<div class="space-y-1.5"><label class="text-xs font-medium text-slate-700">🤖 AI 智能生成模板</label>';
+  h += '<div class="flex gap-2"><input id="scbAiPrompt" class="input-field flex-1" placeholder="描述你的需求，AI 自动生成带变量的模板…" onkeydown="if(event.key===\'Enter\')aiGenerateTemplate()">';
+  h += '<button class="btn-primary shrink-0" onclick="aiGenerateTemplate()">✨ 生成</button></div>';
+  h += '<p class="text-xs text-muted">例如："帮我做一个周报模板，需要填写本周进度和下周计划"</p></div>';
+
+  // Manual template editor
+  h += '<div class="space-y-1.5"><label class="text-xs font-medium text-slate-700">📝 指令模板源码</label>';
+  h += '<textarea id="scbTemplate" class="w-full min-h-[160px] p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-y text-sm font-mono text-gray-700 transition" placeholder="用 {{变量名}} 标记占位符，例如：&#10;请帮我写一份关于 {{topic}} 的报告，语气要 {{tone}}"></textarea>';
+  h += '<p class="text-xs text-muted">💡 用 <code class="bg-gray-100 px-1 rounded">{{变量名}}</code> 标记占位符，运行时自动生成输入表单</p></div>';
+
+  // Name & assistant
+  h += '<div class="grid grid-cols-2 gap-3"><div class="space-y-1"><label class="text-xs font-medium text-slate-700">指令名称</label><input id="scbName" class="input-field" placeholder="如：周报生成器"></div>';
+  h += '<div class="space-y-1"><label class="text-xs font-medium text-slate-700">关联助手</label><select id="scbAction" class="input-field">';
+  for (var j = 0; j < ASSISTANTS_DEF.length; j++) h += '<option value="' + ASSISTANTS_DEF[j].id + '">' + ASSISTANTS_DEF[j].icon + ' ' + ASSISTANTS_DEF[j].name + '</option>';
+  h += '</select></div></div>';
+
+  h += '<div class="flex gap-2 pt-2"><button class="btn-ghost flex-1" onclick="closeShortcutBuilder()">取消</button>';
+  h += '<button class="btn-primary flex-1" onclick="saveShortcut()">💾 保存指令</button></div>';
+  h += '</div></div>';
+  var d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d.firstChild);
+}
+
+function closeShortcutBuilder() { var e = document.getElementById('scbO'); if (e) e.remove(); }
+
+function aiGenerateTemplate() {
+  var prompt = document.getElementById('scbAiPrompt').value.trim();
+  if (!prompt) return showToast('请输入需求描述');
+  var template = '请根据以下要求生成内容：\n\n';
+  var words = prompt.split(/[，,。\s]+/).filter(function(w) { return w.length > 1; });
+  var vars = [];
+  for (var i = 0; i < Math.min(words.length, 3); i++) {
+    var label = words[i].replace(/[^一-龥a-zA-Z]/g, '');
+    if (label.length > 0 && label.length < 8) vars.push(label);
+  }
+  for (var v = 0; v < vars.length; v++) { template += '{{' + vars[v] + '}}：\n'; }
+  template += '\n要求：专业规范，内容详实';
+  var ta = document.getElementById('scbTemplate');
+  if (ta) ta.value = template;
+  showToast('✨ 模板已生成，可手动修改变量名');
+}
+
+function saveShortcut() {
+  var name = document.getElementById('scbName').value.trim();
+  var action = document.getElementById('scbAction').value;
+  var template = document.getElementById('scbTemplate').value.trim();
+  if (!name) return showToast('请输入指令名称');
+  if (!template) return showToast('请输入指令模板');
+  if (!userData) return;
+  if (!userData.customTemplates) userData.customTemplates = [];
+  var vars = parseVariables(template);
+  var desc = vars.length > 0 ? vars.length + ' 个变量：' + vars.join(', ') : '无变量';
+  userData.customTemplates.push({
+    id: 'ct-' + Date.now(), icon: '⚡', title: name, desc: desc,
+    action: action || 'email-agent', color: '#6366f1', template: template,
+    categoryId: getActiveCategoryId()
+  });
+  saveUserData(currentUser.username, userData);
+  closeShortcutBuilder();
+  showToast('✅ 智能指令已保存（' + vars.length + ' 个变量）');
+  render();
+}
+
+// ── Execute Shortcut with Dynamic Form ──
+
+function findTemplateById(id) {
+  var all = getAllTemplates();
+  for (var i = 0; i < all.length; i++) { if (all[i].id === id) return all[i]; }
+  return null;
+}
+
+function executeShortcutById(id) {
+  var t = findTemplateById(id);
+  if (!t) return;
+  executeShortcut(t);
+}
+
+function executeShortcut(t) {
+  var vars = parseVariables(t.template);
+  if (vars.length === 0) {
+    // No variables, just execute directly
+    document.getElementById('chatInput').value = t.template;
+    sendChat();
+    return;
+  }
+
+  var h = '<div id="scxO" class="fixed inset-0 bg-black/40 z-[210] flex items-center justify-center p-4" onclick="if(event.target===this)closeExecuteShortcut()">';
+  h += '<div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4 animate-in" style="max-height:90vh;overflow-y:auto">';
+  h += '<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:' + (t.color || '#6366f1') + '15">' + t.icon + '</div>';
+  h += '<div><h2 class="text-lg font-bold text-slate-900">' + t.title + '</h2><p class="text-xs text-slate-500">' + vars.length + ' 个变量需要填写</p></div></div>';
+
+  h += '<div class="space-y-3" id="scxFields">';
+  for (var i = 0; i < vars.length; i++) {
+    var vn = vars[i];
+    var label = vn.charAt(0).toUpperCase() + vn.slice(1);
+    var isLong = isLongField(vn);
+    h += '<div class="space-y-1"><label class="text-xs font-medium text-slate-600">📌 ' + label + '</label>';
+    if (isLong) {
+      h += '<textarea id="scx_' + vn + '" class="w-full min-h-[80px] p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none resize-y text-sm text-gray-700 transition" placeholder="请输入 ' + label + '…"></textarea>';
+    } else {
+      h += '<input id="scx_' + vn + '" class="input-field" placeholder="请输入 ' + label + '…">';
+    }
+    h += '</div>';
+  }
+  h += '</div>';
+
+  // Store template data for execution
+  h += '<input type="hidden" id="scxTemplate" value="' + t.template.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">';
+  h += '<input type="hidden" id="scxVars" value="' + vars.join(',') + '">';
+
+  h += '<div class="flex gap-2 pt-2"><button class="btn-ghost flex-1" onclick="closeExecuteShortcut()">取消</button>';
+  h += '<button class="btn-primary flex-1" onclick="assembleAndSend()">🚀 组装并发送</button></div>';
+  h += '</div></div>';
+  var d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d.firstChild);
+}
+
+function closeExecuteShortcut() { var e = document.getElementById('scxO'); if (e) e.remove(); }
+
+function assembleAndSend() {
+  var template = document.getElementById('scxTemplate').value;
+  var vars = document.getElementById('scxVars').value.split(',');
+  for (var i = 0; i < vars.length; i++) {
+    var el = document.getElementById('scx_' + vars[i]);
+    var val = el ? el.value.trim() : '';
+    if (!val) return showToast('请填写「' + vars[i] + '」');
+    template = template.replace(new RegExp('\\{\\{' + vars[i] + '\\}\\}', 'g'), val);
+  }
+  closeExecuteShortcut();
+  document.getElementById('chatInput').value = template;
+  sendChat();
+  showToast('🚀 已组装并发送');
+}
+
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); document.getElementById('mainInput')?.focus(); }
   if (e.key === 'Escape') { const p = document.getElementById('resultPanel'); if (p) p.remove(); }
@@ -1483,14 +1752,24 @@ function updateSidebarCats() {
   if (userData && userData.customCategories) {
     for (var i = 0; i < userData.customCategories.length; i++) {
       var c = userData.customCategories[i];
-      var div = document.createElement('div');
-      div.className = 'sidebar-item';
-      div.setAttribute('data-nav', c.id);
-      div.setAttribute('onclick', 'switchView("' + c.id + '", this)');
-      div.innerHTML = '<span>' + c.icon + '</span> ' + c.name;
-      list.appendChild(div);
+      var wrapper = document.createElement('div');
+      wrapper.className = 'sidebar-item group relative';
+      wrapper.setAttribute('data-nav', c.id);
+      wrapper.setAttribute('onclick', 'switchView("' + c.id + '", this)');
+      wrapper.innerHTML = '<span>' + c.icon + '</span> <span class="flex-1">' + c.name + '</span>' +
+        '<span class="opacity-0 group-hover:opacity-100 text-slate-300 hover:text-red-400 transition ml-auto shrink-0" onclick="event.stopPropagation();deleteSidebarCategory(\'' + c.id + '\')" title="删除分类">×</span>';
+      list.appendChild(wrapper);
     }
   }
+}
+function deleteSidebarCategory(id) {
+  if (!confirm('确定删除该分类及其中所有快捷指令吗？此操作不可恢复。')) return;
+  // Cascade delete shortcuts under this category
+  if (userData && userData.customTemplates) {
+    userData.customTemplates = userData.customTemplates.filter(function(t) { return t.categoryId !== id; });
+  }
+  // Delete the category itself
+  deleteCategory(id);
 }
 </script>
 </body>

@@ -220,7 +220,8 @@ export type PipelineNodeStatus =
   | 'completed'
   | 'failed'
   | 'skipped'
-  | 'cancelled';
+  | 'cancelled'
+  | 'pending_approval';   // 等待人工审批
 
 /** DAG 管道节点 */
 export interface PipelineNode {
@@ -244,6 +245,52 @@ export interface PipelineNode {
   startedAt?: number;
   /** 结束时间 */
   completedAt?: number;
+  /** 是否对此节点的输出启用上下文压缩 */
+  compress?: boolean;
+  /** 压缩配置 (覆盖全局默认) */
+  compressOptions?: CompressOptions;
+  /** 是否需要人工审批才能执行 */
+  requireApproval?: boolean;
+  /** 审批通过后注入的修改数据 (覆盖原始 input) */
+  modifiedInput?: Record<string, unknown>;
+  /** 是否对此节点的结果启用缓存 */
+  cacheable?: boolean;
+  /** 缓存有效期 (ms)，默认 300000 (5分钟) */
+  cacheTTL?: number;
+  /** 运行时标记：本次结果是否来自缓存 */
+  cachedResult?: boolean;
+}
+
+// ============================================================================
+// Context Compressor — 上下文压缩类型
+// ============================================================================
+
+/** 上下文压缩选项 */
+export interface CompressOptions {
+  /** 是否启用规则清洗 (去除 HTML 标签、不可见字符等) */
+  clean?: boolean;
+  /** 最大字符长度 (超过则截断)，默认 8000 */
+  maxLength?: number;
+  /** 截断时保留的头部比例 (0-1)，默认 0.4 */
+  headRatio?: number;
+  /** 截断时保留的尾部比例 (0-1)，默认 0.4 */
+  tailRatio?: number;
+  /** 截断标记文本 */
+  truncationMarker?: string;
+}
+
+/** 上下文压缩结果 */
+export interface CompressResult {
+  /** 压缩后的数据 */
+  output: unknown;
+  /** 原始长度 (字符数) */
+  originalLength: number;
+  /** 压缩后长度 (字符数) */
+  compressedLength: number;
+  /** 是否触发了截断 */
+  truncated: boolean;
+  /** 压缩耗时 (ms) */
+  durationMs: number;
 }
 
 /** DAG 边 */
@@ -315,6 +362,72 @@ export interface TaskDecomposition {
 }
 
 // ============================================================================
+// Multimodal — 多模态视觉资产生成类型
+// ============================================================================
+
+/** 单个分镜画面提示词 */
+export interface VisualStoryboardPrompt {
+  /** 分镜序号 */
+  shot: number;
+  /** 扩写后的专业图像生成提示词 */
+  prompt: string;
+  /** 运镜方式 (如 "slow dolly in", "Dutch angle") */
+  cameraMotion: string;
+  /** 光影描述 (如 "volumetric god rays", "chiaroscuro") */
+  lighting: string;
+  /** 预估时长 (如 "3s", "5s") */
+  duration: string;
+  /** 情绪基调 */
+  mood?: string;
+}
+
+/** 视觉提示词引擎输出 */
+export interface VisualPromptOutput {
+  /** 分镜列表 */
+  prompts: VisualStoryboardPrompt[];
+  /** 整体风格描述 (如 "AAA game cinematic, Unreal Engine 5") */
+  styleProfile: string;
+  /** 负面提示词 (如 "blurry, low quality, deformed") */
+  negativePrompt: string;
+  /** 色彩方案描述 */
+  colorPalette?: string;
+}
+
+/** Tripo 3D 资产生成请求 */
+export interface Tripo3DRequest {
+  /** 物件名称 */
+  objectName: string;
+  /** 文本提示词 */
+  prompt: string;
+  /** 参考图像 URL (可选) */
+  imageUrl?: string;
+  /** 输出格式 */
+  format: 'glb' | 'obj' | 'fbx';
+  /** 模型质量 */
+  quality: 'low' | 'medium' | 'high';
+  /** 点云密度 (0-1) */
+  meshDensity?: number;
+}
+
+/** Tripo 3D 资产生成响应 (mock) */
+export interface Tripo3DResponse {
+  /** 任务 ID */
+  taskId: string;
+  /** 任务状态 */
+  status: 'processing' | 'completed' | 'failed';
+  /** 模型文件下载 URL 列表 */
+  modelUrls: string[];
+  /** 预览图 URL */
+  previewUrl: string;
+  /** 预估完成时间 (ms) */
+  estimatedTimeMs: number;
+  /** 多边形数量级别 */
+  polygonCount: string;
+  /** 错误信息 */
+  error?: string;
+}
+
+// ============================================================================
 // Skill Execution — 执行结果类型
 // ============================================================================
 
@@ -368,6 +481,8 @@ export interface PipelineExecutionResult {
   aggregatedOutput?: unknown;
   /** 执行摘要 */
   summary: string;
+  /** 等待人工审批的节点 ID 列表 */
+  pendingApprovals: string[];
 }
 
 // ============================================================================
